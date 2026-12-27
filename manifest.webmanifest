@@ -1,0 +1,25 @@
+{
+  "name": "Bibliothek · USM Haller",
+  "short_name": "Bibliothek",
+  "description": "Persönliches USM-Haller-Bücherregal für deine gelesenen Bücher – minimalistisch und lokal.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EFECE6",
+  "theme_color": "#EFECE6",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

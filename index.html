@@ -1,0 +1,4555 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bibliothek</title>
+  <meta name="description" content="Persönliches USM-Haller-Bücherregal für deine gelesenen Bücher – minimalistisch, lokal und offline-fähig." />
+  <meta name="theme-color" content="#EFECE6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Bibliothek" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Architectural gallery wall */
+      --wall-top: #F5F3EE;
+      --wall-mid: #EFECE6;
+      --wall-bottom: #E7E3DB;
+      --floor-line: rgba(45, 42, 36, 0.085);
+      --floor-plane: #E5E0D7;
+
+      /* UI neutrals */
+      --ink: #1A1B1D;
+      --ink-muted: #65676B;
+      --ink-subtle: #94969B;
+      --surface: #FAF9F6;
+      --surface-elevated: #FFFFFF;
+      --border: rgba(26, 27, 29, 0.11);
+      --border-strong: rgba(26, 27, 29, 0.22);
+
+      /* USM Haller geometry */
+      --cols: 2;
+      --bay-h: 288px;
+      --tube: 11px;
+      --ball: 21px;
+
+      /* USM Haller active panel theme (default: Reinweiß RAL 9010) */
+      --usm-panel: #F3F2EE;
+      --usm-panel-deep: #E8E6E0;
+      --usm-side-l: #E5E3DD;
+      --usm-side-r: #DEDCD5;
+      --usm-deck-back: #E6E4DE;
+      --usm-deck-front: #F7F6F2;
+      --usm-lip: #FFFFFF;
+      --usm-label: rgba(28, 30, 34, 0.44);
+      --usm-label-count: rgba(28, 30, 34, 0.26);
+      --usm-empty-icon: rgba(28, 30, 34, 0.16);
+      --usm-seam: rgba(0, 0, 0, 0.18);
+
+      /* Typography */
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      --font-serif: 'Newsreader', Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      background-color: var(--wall-mid);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background:
+        radial-gradient(120% 70% at 50% 0%, var(--wall-top) 0%, var(--wall-mid) 62%, var(--wall-bottom) 100%);
+      background-attachment: fixed;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Subtle architectural wall plaster grain */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* =====================================================================
+       ULTRA-MINIMALIST HEADER
+       ===================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      width: 100%;
+      background: linear-gradient(180deg, rgba(244, 242, 237, 0.94) 0%, rgba(242, 239, 233, 0.84) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(26, 27, 29, 0.06);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.2;
+      user-select: none;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary-min {
+      appearance: none;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #FAF9F6;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      height: 36px;
+      padding: 0 15px;
+      border-radius: 3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 180ms var(--ease-out), transform 140ms var(--ease-out), box-shadow 180ms var(--ease-out);
+    }
+
+    .btn-primary-min:hover {
+      background: #2D2F33;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-primary-min:active {
+      transform: scale(0.98);
+    }
+
+    .btn-menu-min {
+      position: relative;
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--ink);
+      width: 36px;
+      height: 36px;
+      border-radius: 3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .btn-menu-min:hover {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: var(--border-strong);
+    }
+
+    .btn-menu-min .filter-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #A32630;
+      opacity: 0;
+      transform: scale(0);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .btn-menu-min.has-filter .filter-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Subtle Context Bars (Demo Notice / Active Search) */
+    .context-strip-wrap {
+      position: relative;
+      z-index: 10;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    .context-strip {
+      margin-top: 14px;
+      padding: 9px 14px;
+      border: 1px solid rgba(26, 27, 29, 0.085);
+      background: rgba(255, 255, 255, 0.52);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .context-strip.hidden {
+      display: none;
+    }
+
+    .context-strip-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 3px 8px;
+      border-radius: 2px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(26, 27, 29, 0.28);
+      transition: background 150ms ease, text-decoration-color 150ms ease;
+      white-space: nowrap;
+    }
+
+    .context-strip-btn:hover {
+      background: rgba(26, 27, 29, 0.05);
+      text-decoration-color: var(--ink);
+    }
+
+    /* =====================================================================
+       USM HALLER ARCHITECTURAL STAGE
+       ===================================================================== */
+    .stage {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 32px 72px;
+      width: 100%;
+    }
+
+    /* Subtle architectural baseboard + floor behind lower shelf */
+    .room-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 1116px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .usm-unit-outer {
+      position: relative;
+      width: 100%;
+      margin-bottom: 24px;
+    }
+
+    /* Ambient shadow cast by the entire steel cabinet onto the gallery wall */
+    .usm-unit {
+      position: relative;
+      width: 100%;
+      padding: var(--tube);
+      box-shadow:
+        0 28px 54px -26px rgba(24, 22, 18, 0.26),
+        0 10px 22px -12px rgba(24, 22, 18, 0.16);
+      background: #1B1D20; /* microscopic dark seam behind chrome frame & sheet steel */
+    }
+
+    .usm-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+      gap: var(--tube);
+    }
+
+    /* Individual Powder-Coated USM Haller Compartment (Bay) */
+    .usm-bay {
+      position: relative;
+      height: var(--bay-h);
+      background: var(--usm-panel);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      box-shadow:
+        inset 0 0 0 1px var(--usm-seam),
+        inset 0 22px 30px -16px rgba(0, 0, 0, 0.23),
+        inset 16px 0 22px -16px rgba(0, 0, 0, 0.14),
+        inset -16px 0 22px -16px rgba(0, 0, 0, 0.14);
+      transition: background-color 260ms var(--ease-out);
+    }
+
+    /* Inner 3D side steel returns (creates true 350mm cabinet depth illusion) */
+    .usm-bay::before,
+    .usm-bay::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 24px;
+      width: 12px;
+      pointer-events: none;
+      z-index: 1;
+      transition: background 260ms var(--ease-out);
+    }
+
+    .usm-bay::before {
+      left: 0;
+      background: linear-gradient(90deg, var(--usm-side-l) 0%, transparent 100%);
+      border-right: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .usm-bay::after {
+      right: 0;
+      background: linear-gradient(270deg, var(--usm-side-r) 0%, transparent 100%);
+      border-left: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    /* Bottom steel shelf deck (perspective surface books stand upon) */
+    .usm-deck {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 26px;
+      pointer-events: none;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        var(--usm-deck-back) 0%,
+        var(--usm-deck-front) 86%,
+        var(--usm-lip) 100%
+      );
+      border-top: 1px solid rgba(0, 0, 0, 0.065);
+      box-shadow: inset 0 6px 10px -6px rgba(0, 0, 0, 0.12);
+      transition: background 260ms var(--ease-out);
+    }
+
+    /* Subtle architectural index tag inside top-left of bay */
+    .usm-bay-header {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      right: 16px;
+      z-index: 4;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .usm-bay-label {
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--usm-label);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 260ms var(--ease-out);
+    }
+
+    .usm-bay-count {
+      font-size: 9.5px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: var(--usm-label-count);
+      font-variant-numeric: tabular-nums;
+      margin-left: 8px;
+      transition: color 260ms var(--ease-out);
+    }
+
+    /* Empty USM bay subtle architectural add affordance */
+    .usm-bay.is-empty {
+      cursor: pointer;
+    }
+
+    .usm-empty-plus {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--usm-empty-icon);
+      opacity: 0;
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+      z-index: 3;
+    }
+
+    .usm-bay.is-empty:hover .usm-empty-plus,
+    .usm-bay.is-empty:focus-visible .usm-empty-plus {
+      opacity: 1;
+    }
+
+    .usm-bay.is-empty.is-sole-empty .usm-empty-plus {
+      opacity: 0.85;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    /* Books Row standing on the steel deck */
+    .usm-books-track {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      padding: 36px 20px 10px;
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      overflow-x: auto;
+      overflow-y: visible;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .usm-books-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* =====================================================================
+       CHROME TUBES, BALL JOINTS & LEVELING FEET (SKELETON OVERLAY)
+       ===================================================================== */
+    .usm-skeleton {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    /* Horizontal Chrome Steel Tube */
+    .usm-tube-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: var(--tube);
+      background: linear-gradient(
+        180deg,
+        #7B8088 0%,
+        #E4E7EC 18%,
+        #FFFFFF 31%,
+        #C7CCD4 50%,
+        #6C727B 75%,
+        #A6ACB6 91%,
+        #535861 100%
+      );
+      box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.22),
+        0 -1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Vertical Chrome Steel Tube */
+    .usm-tube-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: var(--tube);
+      background: linear-gradient(
+        90deg,
+        #7B8088 0%,
+        #E4E7EC 18%,
+        #FFFFFF 31%,
+        #C7CCD4 50%,
+        #6C727B 75%,
+        #A6ACB6 91%,
+        #535861 100%
+      );
+      box-shadow:
+        2px 0 5px rgba(0, 0, 0, 0.2),
+        -1px 0 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Iconic USM Haller Brass-Chrome Ball Joint */
+    .usm-ball {
+      position: absolute;
+      width: var(--ball);
+      height: var(--ball);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 15;
+      background:
+        radial-gradient(circle at 32% 28%, #FFFFFF 0%, #F4F6F9 14%, #C6CCD4 36%, #6B727D 68%, #9EA5B0 86%, #454A52 100%);
+      box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.32),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.35),
+        inset 1px 1px 2px rgba(255, 255, 255, 0.85);
+    }
+
+    /* Subtle chrome specular glint inside the sphere */
+    .usm-ball::after {
+      content: '';
+      position: absolute;
+      top: 19%;
+      left: 22%;
+      width: 30%;
+      height: 22%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      filter: blur(0.6px);
+      transform: rotate(-28deg);
+    }
+
+    /* Adjustable Chrome Leveling Feet (USM Nivellierfüße) */
+    .usm-feet-layer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 20px;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .usm-foot {
+      position: absolute;
+      top: -1px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .usm-foot-stem {
+      width: 7px;
+      height: 9px;
+      background: linear-gradient(90deg, #686E77 0%, #F0F2F5 35%, #8F96A0 70%, #4E535B 100%);
+    }
+
+    .usm-foot-base {
+      width: 22px;
+      height: 5px;
+      border-radius: 2px 2px 3px 3px;
+      background: linear-gradient(90deg, #565B63 0%, #EAECEF 32%, #9DA3AD 68%, #474C54 100%);
+      border-bottom: 2px solid #222427;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.32);
+    }
+
+    /* Soft architectural floor shadow below the entire USM unit */
+    .usm-floor-shadow {
+      width: calc(100% + 28px);
+      height: 16px;
+      margin-top: -10px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(35, 31, 24, 0.2) 0%, rgba(35, 31, 24, 0.08) 45%, transparent 74%);
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       BOOK SPINES (BUCHRÜCKEN)
+       ===================================================================== */
+    .book-item {
+      position: relative;
+      flex-shrink: 0;
+      cursor: pointer;
+      outline: none;
+      transition: transform 240ms var(--ease-out), filter 240ms var(--ease-out);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .book-item:focus-visible {
+      transform: translateY(-7px);
+      filter: drop-shadow(0 0 0 2px rgba(26, 27, 29, 0.4));
+    }
+
+    .book-item.is-dragging {
+      opacity: 0.38;
+      transform: scale(0.96);
+    }
+
+    .book-item.drag-over-left::before {
+      content: '';
+      position: absolute;
+      left: -4px;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      border-radius: 2px;
+      background: #A32630;
+      z-index: 20;
+    }
+
+    /* Book Spine Component */
+    .book-spine {
+      position: relative;
+      border-radius: 2.5px 2.5px 1px 1px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 2px 9px;
+      overflow: hidden;
+      box-shadow:
+        2px 4px 8px rgba(0, 0, 0, 0.24),
+        1px 1px 2px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    /* Cylindrical curved book-spine lighting + hinge creases */
+    .book-spine::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.08) 12%,
+        rgba(0, 0, 0, 0.14) 15%,
+        rgba(255, 255, 255, 0.05) 20%,
+        rgba(0, 0, 0, 0.01) 50%,
+        rgba(0, 0, 0, 0.12) 84%,
+        rgba(0, 0, 0, 0.28) 95%,
+        rgba(0, 0, 0, 0.4) 100%
+      );
+      z-index: 2;
+    }
+
+    /* Subtle linen/paper spine texture */
+    .book-spine::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.05;
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.4) 0px,
+        rgba(255, 255, 255, 0.4) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 2;
+    }
+
+    .book-item:hover .book-spine {
+      box-shadow:
+        4px 10px 16px rgba(0, 0, 0, 0.28),
+        1px 2px 3px rgba(0, 0, 0, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .book-item:hover {
+      transform: translateY(-7px);
+      z-index: 8;
+    }
+
+    /* Spine interior typography (German bottom-to-top publishing convention) */
+    .spine-inner {
+      position: relative;
+      z-index: 3;
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+    }
+
+    .spine-band {
+      width: 72%;
+      height: 1.5px;
+      opacity: 0.32;
+      flex-shrink: 0;
+      background: currentColor;
+    }
+
+    .spine-text-flow {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      height: 100%;
+    }
+
+    .spine-author {
+      font-family: var(--font-sans);
+      font-size: 7.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.72;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 0 0 auto;
+      max-height: 44%;
+    }
+
+    .spine-title {
+      font-size: 11px;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 0 1 auto;
+      min-height: 0;
+    }
+
+    .book-spine.style-serif .spine-title {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: 11.5px;
+      letter-spacing: 0.01em;
+    }
+
+    .book-spine.style-swiss .spine-title {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 9.8px;
+      letter-spacing: 0.025em;
+    }
+
+    .book-spine.style-editorial .spine-title {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 500;
+      font-size: 11.5px;
+    }
+
+    .spine-dot {
+      width: 2.5px;
+      height: 2.5px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.35;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       FACE-OUT BOOK COVER (FRONTAL IM FACH AUFGESTELLT)
+       ===================================================================== */
+    .book-item.is-cover {
+      margin: 0 10px;
+      perspective: 700px;
+    }
+
+    .book-cover-card {
+      position: relative;
+      width: 136px;
+      height: 210px;
+      border-radius: 2px 3px 3px 2px;
+      transform: rotateX(2.5deg);
+      transform-origin: bottom center;
+      overflow: hidden;
+      background: var(--cover-bg, #234B6E);
+      box-shadow:
+        /* right page block edge */
+        3px 0 0 #F2EFE8,
+        4px 0 0 rgba(0, 0, 0, 0.14),
+        /* grounded shelf shadow */
+        8px 10px 18px rgba(0, 0, 0, 0.28),
+        2px 3px 5px rgba(0, 0, 0, 0.22);
+      transition: transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out);
+    }
+
+    .book-item.is-cover:hover {
+      transform: translateY(-6px);
+    }
+
+    .book-item.is-cover:hover .book-cover-card {
+      transform: rotateX(0deg);
+      box-shadow:
+        3px 0 0 #F2EFE8,
+        4px 0 0 rgba(0, 0, 0, 0.14),
+        10px 16px 26px rgba(0, 0, 0, 0.32),
+        2px 4px 7px rgba(0, 0, 0, 0.2);
+    }
+
+    .book-cover-img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Realistic hardbound left hinge groove + subtle gloss overlay */
+    .book-cover-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.28) 0%,
+          rgba(255, 255, 255, 0.04) 2%,
+          rgba(0, 0, 0, 0.26) 4.5%,
+          rgba(255, 255, 255, 0.14) 6.5%,
+          transparent 11%,
+          transparent 96%,
+          rgba(0, 0, 0, 0.14) 100%
+        ),
+        linear-gradient(150deg, rgba(255, 255, 255, 0.1) 0%, transparent 45%);
+    }
+
+    /* Swiss Typographic Fallback Cover (renders beautifully offline / if cover missing) */
+    .typo-cover {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      padding: 16px 14px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .typo-cover-author {
+      font-family: var(--font-sans);
+      font-size: 8.5px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.78;
+      line-height: 1.35;
+    }
+
+    .typo-cover-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      margin-top: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .typo-cover-rule {
+      width: 24px;
+      height: 1.5px;
+      background: currentColor;
+      opacity: 0.45;
+      margin-top: 10px;
+    }
+
+    .typo-cover-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 8px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.52;
+    }
+
+    .typo-cover-mark {
+      width: 14px;
+      height: 14px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      opacity: 0.55;
+      position: relative;
+    }
+
+    .typo-cover-mark::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Subtle Floating Hover Tooltip */
+    .book-tooltip {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      background: rgba(24, 25, 28, 0.94);
+      color: #FAF9F6;
+      padding: 7px 11px;
+      border-radius: 3px;
+      font-size: 12px;
+      line-height: 1.35;
+      max-width: 240px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transform: translate(-50%, calc(-100% - 10px)) translateY(4px);
+      transition: opacity 150ms ease, transform 150ms var(--ease-out);
+    }
+
+    .book-tooltip.visible {
+      opacity: 1;
+      transform: translate(-50%, calc(-100% - 10px)) translateY(0);
+    }
+
+    .book-tooltip-title {
+      font-weight: 500;
+      display: block;
+    }
+
+    .book-tooltip-meta {
+      font-size: 11px;
+      color: rgba(250, 249, 246, 0.68);
+      display: block;
+      margin-top: 1px;
+    }
+
+    /* =====================================================================
+       SLIDE-OVER MENU DRAWER
+       ===================================================================== */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(20, 21, 24, 0.28);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    .backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 70;
+      width: min(390px, 92vw);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: -16px 0 48px rgba(0, 0, 0, 0.14);
+      transform: translateX(100%);
+      transition: transform 280ms var(--ease-out);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin: 0;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .drawer-section-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .drawer-footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Form Controls */
+    .input-field, .select-field, .textarea-field {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      color: var(--ink);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .input-field:focus, .select-field:focus, .textarea-field:focus {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 2px rgba(26, 27, 29, 0.08);
+    }
+
+    .textarea-field {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.5;
+    }
+
+    .search-input-wrap {
+      position: relative;
+    }
+
+    .search-input-wrap .input-field {
+      padding-left: 34px;
+      padding-right: 32px;
+    }
+
+    .search-icon-left {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-subtle);
+      pointer-events: none;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 4px;
+      display: none;
+    }
+
+    .search-clear-btn.visible {
+      display: inline-flex;
+    }
+
+    /* Segmented View Switcher */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: rgba(26, 27, 29, 0.055);
+      padding: 3px;
+      border-radius: 3px;
+      gap: 2px;
+    }
+
+    .segmented.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .segmented.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 6px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-elevated);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.09);
+    }
+
+    .helper-hint {
+      margin: 7px 0 0;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* USM Original Color Swatches */
+    .usm-swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .usm-swatch-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      border-radius: 3px;
+      padding: 8px 6px 7px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 150ms ease, transform 140ms ease;
+    }
+
+    .usm-swatch-btn:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .usm-swatch-btn.active {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 1px var(--ink);
+    }
+
+    .usm-swatch-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35);
+    }
+
+    .usm-swatch-name {
+      font-size: 10px;
+      color: var(--ink-muted);
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    /* Genres Manager inside Drawer */
+    .genre-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .genre-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      padding: 4px 8px;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+    }
+
+    .genre-chip-del {
+      border: none;
+      background: none;
+      color: var(--ink-subtle);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .genre-chip-del:hover {
+      color: #A32630;
+    }
+
+    .inline-add-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-secondary:hover {
+      background: #F2F0EB;
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger-ghost {
+      appearance: none;
+      border: 1px solid rgba(163, 38, 48, 0.24);
+      background: transparent;
+      color: #A32630;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-danger-ghost:hover {
+      background: rgba(163, 38, 48, 0.06);
+      border-color: rgba(163, 38, 48, 0.45);
+    }
+
+    .btn-icon-close {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .btn-icon-close:hover {
+      background: rgba(26, 27, 29, 0.06);
+      color: var(--ink);
+    }
+
+    .backup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       MODALS (ADD / EDIT BOOK & BOOK DETAIL)
+       ===================================================================== */
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    .modal-wrap.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      position: relative;
+      width: min(560px, 100%);
+      max-height: min(88dvh, 760px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(10px) scale(0.985);
+      transition: transform 240ms var(--ease-out);
+    }
+
+    .modal-wrap.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      padding: 18px 22px 15px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .modal-body {
+      padding: 20px 22px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Search & Scanner Bar inside Add Modal */
+    .lookup-bar {
+      display: flex;
+      gap: 8px;
+    }
+
+    .lookup-bar .input-field {
+      flex: 1;
+    }
+
+    .btn-scan {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 0 12px;
+      border-radius: 3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-scan:hover {
+      background: #F0EEE9;
+      border-color: var(--border-strong);
+    }
+
+    .btn-scan.active {
+      background: var(--ink);
+      color: #FAF9F6;
+      border-color: var(--ink);
+    }
+
+    /* Camera ISBN Scanner Panel */
+    .scanner-box {
+      position: relative;
+      border-radius: 3px;
+      overflow: hidden;
+      background: #121315;
+      aspect-ratio: 16 / 10;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scanner-box.active {
+      display: flex;
+    }
+
+    .scanner-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .scanner-reticle {
+      position: absolute;
+      width: 72%;
+      height: 46%;
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      border-radius: 3px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42);
+      pointer-events: none;
+      transition: border-color 180ms ease;
+    }
+
+    .scanner-reticle.detected {
+      border-color: #34D399;
+      border-width: 2.5px;
+    }
+
+    .scanner-status {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      text-align: center;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.88);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+    }
+
+    /* Live Search Results */
+    .search-results {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .search-result-item {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      border-radius: 3px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+
+    .search-result-item:hover {
+      border-color: var(--ink);
+      background: #FCFBF9;
+    }
+
+    .search-result-thumb-wrap {
+      position: relative;
+      width: 34px;
+      height: 50px;
+      border-radius: 2px;
+      background: #E8E5DE;
+      border: 1px solid rgba(26, 27, 29, 0.08);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-subtle);
+      overflow: hidden;
+    }
+
+    .search-result-thumb {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .search-result-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .search-result-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .search-result-meta {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .search-result-genre {
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      background: rgba(26, 27, 29, 0.055);
+      padding: 2px 6px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Book Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .cover-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      border-radius: 3px;
+    }
+
+    .cover-mini-preview {
+      width: 52px;
+      height: 76px;
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 9px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .cover-mini-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+    }
+
+    .spine-palette {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .spine-dot-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 130ms ease, box-shadow 130ms ease;
+    }
+
+    .spine-dot-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .spine-dot-btn.active {
+      box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink);
+    }
+
+    .color-picker-native {
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .toggle-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .toggle-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .switch-track {
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(26, 27, 29, 0.18);
+      position: relative;
+      flex-shrink: 0;
+      transition: background 180ms ease;
+    }
+
+    .switch-track::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 180ms var(--ease-out);
+    }
+
+    input[type="checkbox"]:checked + .switch-track {
+      background: var(--ink);
+    }
+
+    input[type="checkbox"]:checked + .switch-track::after {
+      transform: translateX(16px);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    /* Collapsible Note Disclosure */
+    .note-disclosure summary {
+      font-size: 12px;
+      color: var(--ink-muted);
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 0;
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .note-disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .note-disclosure summary:hover {
+      color: var(--ink);
+    }
+
+    .note-disclosure[open] summary {
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    /* =====================================================================
+       BOOK DETAIL MODAL (GALLERY PRESENTATION)
+       ===================================================================== */
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 168px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .detail-cover-frame {
+      position: relative;
+      width: 168px;
+      height: 248px;
+      border-radius: 2px 4px 4px 2px;
+      overflow: hidden;
+      box-shadow:
+        4px 0 0 #F2EFE8,
+        5px 0 0 rgba(0, 0, 0, 0.12),
+        10px 14px 26px rgba(0, 0, 0, 0.2);
+    }
+
+    .detail-cover-frame img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .detail-cover-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.25) 0%, rgba(0, 0, 0, 0.2) 4%, rgba(255, 255, 255, 0.1) 6%, transparent 12%);
+    }
+
+    .detail-info {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .detail-genre {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .detail-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .detail-author {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink-muted);
+    }
+
+    .detail-meta-list {
+      margin: 6px 0 0;
+      padding: 12px 0 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 12.5px;
+    }
+
+    .detail-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .detail-meta-key {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+    }
+
+    .detail-meta-val {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .detail-note-box {
+      margin-top: 6px;
+      padding: 11px 13px;
+      border-left: 2px solid var(--border-strong);
+      background: rgba(26, 27, 29, 0.03);
+      font-family: var(--font-serif);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink);
+      white-space: pre-wrap;
+    }
+
+    .detail-display-toggle {
+      margin-top: 8px;
+    }
+
+    .detail-reorder-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      z-index: 100;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(24, 25, 28, 0.94);
+      color: #FAF9F6;
+      padding: 10px 16px;
+      border-radius: 3px;
+      font-size: 12.5px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 220ms var(--ease-out);
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =====================================================================
+       RESPONSIVE DESIGN (TABLET & SMARTPHONE)
+       ===================================================================== */
+    @media (max-width: 860px) {
+      :root {
+        --cols: 1;
+        --bay-h: 266px;
+        --tube: 10px;
+        --ball: 19px;
+      }
+
+      .header-inner {
+        padding: 15px 20px;
+      }
+
+      .context-strip-wrap {
+        padding: 0 20px;
+      }
+
+      .stage {
+        padding: 26px 18px 56px;
+      }
+
+      .usm-books-track {
+        padding: 34px 16px 10px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      :root {
+        --bay-h: 244px;
+        --tube: 9px;
+        --ball: 17px;
+      }
+
+      .header-inner {
+        padding: 13px 16px;
+      }
+
+      .context-strip-wrap {
+        padding: 0 16px;
+      }
+
+      .context-strip {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 10px 12px;
+      }
+
+      .context-strip-btn {
+        padding: 2px 0;
+      }
+
+      .stage {
+        padding: 20px 14px 48px;
+      }
+
+      .book-cover-card {
+        width: 112px;
+        height: 174px;
+      }
+
+      .book-item.is-cover {
+        margin: 0 6px;
+      }
+
+      .book-spine {
+        padding: 7px 2px;
+      }
+
+      .spine-author {
+        font-size: 7px;
+      }
+
+      .book-spine.style-serif .spine-title,
+      .book-spine.style-editorial .spine-title {
+        font-size: 10.5px;
+      }
+
+      .book-spine.style-swiss .spine-title {
+        font-size: 9px;
+      }
+
+      .typo-cover {
+        padding: 12px 10px 10px 14px;
+      }
+
+      .typo-cover-title {
+        font-size: 13.5px;
+      }
+
+      .detail-layout {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .detail-cover-frame {
+        margin: 0 auto;
+        width: 152px;
+        height: 224px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-wrap {
+        padding: 10px;
+        align-items: flex-end;
+      }
+
+      .modal-card {
+        max-height: 92dvh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ULTRA-MINIMALIST HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <h1 id="library-title" class="header-title">Bibliothek</h1>
+      <div class="header-actions">
+        <button id="btn-add-book" class="btn-primary-min" type="button" aria-label="Neues Buch hinzufügen">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M7 1.5V12.5M1.5 7H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+          </svg>
+          <span>Buch</span>
+        </button>
+        <button id="btn-open-menu" class="btn-menu-min" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="menu-drawer">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.5 5.25H13.5M2.5 10.75H13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+          </svg>
+          <span class="filter-dot" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- OPTIONAL CONTEXT STRIPS (DEMO NOTICE / ACTIVE SEARCH FILTER) -->
+  <div class="context-strip-wrap">
+    <div id="demo-banner" class="context-strip hidden" role="status">
+      <span>Beispiel-Bibliothek – probiere das Regal aus oder starte leer mit deinen eigenen Büchern.</span>
+      <button id="btn-clear-demo" class="context-strip-btn" type="button">Beispiel-Bücher entfernen</button>
+    </div>
+    <div id="search-banner" class="context-strip hidden" role="status">
+      <span id="search-banner-text">Suche aktiv</span>
+      <button id="btn-clear-search-banner" class="context-strip-btn" type="button">Filter zurücksetzen</button>
+    </div>
+  </div>
+
+  <!-- MAIN USM HALLER SHELF STAGE -->
+  <main class="stage" aria-label="USM Haller Bücherregal">
+    <div class="room-wrapper">
+      <div class="usm-unit-outer">
+        <section id="usm-unit" class="usm-unit" aria-live="polite">
+          <div id="usm-grid" class="usm-grid"></div>
+          <div id="usm-skeleton" class="usm-skeleton" aria-hidden="true"></div>
+          <div id="usm-feet" class="usm-feet-layer" aria-hidden="true"></div>
+        </section>
+      </div>
+      <div class="usm-floor-shadow" aria-hidden="true"></div>
+    </div>
+  </main>
+
+  <!-- FLOATING TOOLTIP -->
+  <div id="book-tooltip" class="book-tooltip" role="tooltip" aria-hidden="true">
+    <span id="tooltip-title" class="book-tooltip-title"></span>
+    <span id="tooltip-meta" class="book-tooltip-meta"></span>
+  </div>
+
+  <!-- BACKDROP -->
+  <div id="backdrop" class="backdrop" aria-hidden="true"></div>
+
+  <!-- SLIDE-OVER MENU DRAWER -->
+  <aside id="menu-drawer" class="drawer" aria-label="Regal-Einstellungen und Suche" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Ansicht &amp; Regal</h2>
+      <button id="btn-close-menu" class="btn-icon-close" type="button" aria-label="Menü schließen">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Live Search -->
+      <div>
+        <label class="drawer-section-label" for="drawer-search">Im Regal suchen</label>
+        <div class="search-input-wrap">
+          <svg class="search-icon-left" width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M10.8 10.8L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+          </svg>
+          <input id="drawer-search" class="input-field" type="search" placeholder="Titel, Autor:in, Genre, Jahr …" autocomplete="off" />
+          <button id="btn-clear-search" class="search-clear-btn" type="button" aria-label="Suche leeren">×</button>
+        </div>
+      </div>
+
+      <!-- Shelf Arrangement -->
+      <div>
+        <span class="drawer-section-label">Anordnung im Regal</span>
+        <div id="view-switcher" class="segmented" role="tablist" aria-label="Regal-Ansicht">
+          <button class="seg-btn" type="button" data-view="genre" role="tab">Nach Genre</button>
+          <button class="seg-btn" type="button" data-view="chronological" role="tab">Chronologisch</button>
+          <button class="seg-btn" type="button" data-view="free" role="tab">Freies Regal</button>
+        </div>
+        <p id="view-hint" class="helper-hint"></p>
+      </div>
+
+      <!-- USM Haller Original Colors -->
+      <div>
+        <span class="drawer-section-label">USM-Haller-Farbe</span>
+        <div id="usm-color-swatches" class="usm-swatches"></div>
+      </div>
+
+      <!-- Library Name -->
+      <div>
+        <label class="drawer-section-label" for="input-library-name">Name der Bibliothek</label>
+        <input id="input-library-name" class="input-field" type="text" maxlength="42" placeholder="Bibliothek" />
+      </div>
+
+      <!-- Genres -->
+      <div>
+        <span class="drawer-section-label">Genres</span>
+        <div id="drawer-genre-chips" class="genre-chips"></div>
+        <div class="inline-add-row">
+          <input id="input-new-genre" class="input-field" type="text" maxlength="36" placeholder="Eigenes Genre hinzufügen …" />
+          <button id="btn-add-genre" class="btn-secondary" type="button">Hinzufügen</button>
+        </div>
+      </div>
+
+      <!-- Local Data & Backup -->
+      <div>
+        <span class="drawer-section-label">Lokale Daten &amp; Backup</span>
+        <div class="backup-grid">
+          <button id="btn-export-json" class="btn-secondary" type="button">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2.5V10.5M8 10.5L4.8 7.3M8 10.5L11.2 7.3M2.5 13H13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg>
+            JSON Export
+          </button>
+          <button id="btn-import-json" class="btn-secondary" type="button">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 10.5V2.5M8 2.5L4.8 5.7M8 2.5L11.2 5.7M2.5 13H13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg>
+            JSON Import
+          </button>
+          <input id="file-import-json" type="file" accept="application/json,.json" class="sr-only" />
+        </div>
+        <p class="helper-hint">Deine Bibliothek bleibt ausschließlich lokal in diesem Browser. Per JSON sicherst du sie jederzeit oder überträgst sie auf ein anderes Gerät.</p>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <span id="drawer-book-count">0 Bücher</span>
+      <span>USM Haller · Lokal</span>
+    </div>
+  </aside>
+
+  <!-- ADD / EDIT BOOK MODAL -->
+  <div id="book-form-modal" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="form-modal-title" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="form-modal-title" class="modal-title">Buch hinzufügen</h2>
+        <button id="btn-close-form" class="btn-icon-close" type="button" aria-label="Dialog schließen">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Online Search + ISBN Camera Scanner (shown when adding) -->
+        <div id="lookup-section">
+          <label class="field-label" for="input-book-lookup">Online suchen oder ISBN scannen</label>
+          <div class="lookup-bar" style="margin-top: 5px;">
+            <input id="input-book-lookup" class="input-field" type="search" placeholder="Titel, Autor:in oder ISBN …" autocomplete="off" />
+            <button id="btn-toggle-scanner" class="btn-scan" type="button" title="ISBN-Barcode mit Kamera scannen">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2 5V3H4.5M11.5 3H14V5M14 11V13H11.5M4.5 13H2V11" stroke="currentColor" stroke-width="1.35" stroke-linecap="square"/>
+                <path d="M4.5 5.5V10.5M6.5 5.5V10.5M8.5 5.5V10.5M11 5.5V10.5" stroke="currentColor" stroke-width="1.2"/>
+              </svg>
+              <span>ISBN</span>
+            </button>
+          </div>
+
+          <!-- Camera Viewfinder -->
+          <div id="scanner-box" class="scanner-box" style="margin-top: 10px;">
+            <video id="scanner-video" class="scanner-video" playsinline muted autoplay></video>
+            <div id="scanner-reticle" class="scanner-reticle"></div>
+            <div id="scanner-status" class="scanner-status">Kamera wird gestartet …</div>
+          </div>
+
+          <!-- Search Results List -->
+          <div id="lookup-status" class="helper-hint" style="display: none;"></div>
+          <div id="lookup-results" class="search-results" style="margin-top: 8px; display: none;"></div>
+        </div>
+
+        <!-- Book Form -->
+        <form id="book-form" class="form-grid" novalidate>
+          <input id="field-id" type="hidden" />
+          <input id="field-isbn" type="hidden" />
+
+          <div class="form-field full">
+            <label class="field-label" for="field-title">Titel *</label>
+            <input id="field-title" class="input-field" type="text" required placeholder="z. B. Die unsichtbaren Städte" />
+          </div>
+
+          <div class="form-field">
+            <label class="field-label" for="field-author">Autor:in *</label>
+            <input id="field-author" class="input-field" type="text" required placeholder="z. B. Italo Calvino" />
+          </div>
+
+          <div class="form-field">
+            <label class="field-label" for="field-genre">Genre</label>
+            <select id="field-genre" class="select-field"></select>
+          </div>
+
+          <!-- Flexible Reading Date -->
+          <div class="form-field full">
+            <span class="field-label">Wann gelesen</span>
+            <div id="date-type-switcher" class="segmented cols-4">
+              <button class="seg-btn" type="button" data-date-type="month">Monat &amp; Jahr</button>
+              <button class="seg-btn" type="button" data-date-type="year">Nur Jahr</button>
+              <button class="seg-btn" type="button" data-date-type="exact">Datum</button>
+              <button class="seg-btn" type="button" data-date-type="unknown">Früher</button>
+            </div>
+            <div id="date-inputs-row" class="form-grid" style="margin-top: 8px;">
+              <select id="field-read-month" class="select-field" aria-label="Lesemonat"></select>
+              <input id="field-read-year" class="input-field" type="number" min="1950" max="2100" placeholder="Jahr" aria-label="Lesejahr" />
+              <input id="field-read-exact" class="input-field" type="date" style="display: none; grid-column: 1 / -1;" aria-label="Genaues Lesedatum" />
+            </div>
+          </div>
+
+          <!-- Cover Preview & Spine Appearance -->
+          <div class="form-field full">
+            <span class="field-label">Cover &amp; Buchrücken</span>
+            <div class="cover-preview-row">
+              <div id="form-cover-preview" class="cover-mini-preview"></div>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <button id="btn-upload-cover" class="btn-secondary" type="button" style="padding: 6px 10px; font-size: 12px;">Eigenes Cover laden</button>
+                  <button id="btn-remove-cover" class="btn-secondary" type="button" style="padding: 6px 10px; font-size: 12px; display: none;">Cover entfernen</button>
+                  <input id="file-upload-cover" type="file" accept="image/*" class="sr-only" />
+                </div>
+                <input id="field-cover-url" class="input-field" type="url" placeholder="Oder Cover-Bild-URL einfügen (optional)" style="font-size: 12px; padding: 6px 9px;" />
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                  <div id="spine-color-palette" class="spine-palette"></div>
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <label class="field-label" for="field-pages" style="white-space: nowrap;">Seiten</label>
+                    <input id="field-pages" class="input-field" type="number" min="20" max="2000" placeholder="280" style="width: 72px; padding: 5px 8px; font-size: 12px;" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Display Mode Toggle -->
+          <div class="form-field full">
+            <label class="toggle-row" for="field-display-cover">
+              <span class="toggle-text">
+                <span class="toggle-title">Cover frontal im Regal aufstellen</span>
+                <span class="toggle-sub">Zeigt das Buch mit dem Cover nach vorne statt als Buchrücken</span>
+              </span>
+              <input id="field-display-cover" type="checkbox" class="sr-only" />
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <!-- Optional Subtle Note (Hidden unless expanded/filled) -->
+          <div class="form-field full">
+            <details id="note-disclosure" class="note-disclosure">
+              <summary>+ Kurze Notiz oder Zitat (optional)</summary>
+              <textarea id="field-note" class="textarea-field" placeholder="Ein Gedanke, ein Satz oder warum dir dieses Buch in Erinnerung bleibt …"></textarea>
+            </details>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-cancel-form" class="btn-secondary" type="button">Abbrechen</button>
+        <button id="btn-save-book" class="btn-primary-min" type="submit" form="book-form">Ins Regal stellen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOK DETAIL MODAL -->
+  <div id="book-detail-modal" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="detail-book-title" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="detail-header-genre" class="detail-genre">Genre</span>
+        <button id="btn-close-detail" class="btn-icon-close" type="button" aria-label="Details schließen">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="detail-layout">
+          <div id="detail-cover-frame" class="detail-cover-frame"></div>
+          <div class="detail-info">
+            <h2 id="detail-book-title" class="detail-title"></h2>
+            <p id="detail-book-author" class="detail-author"></p>
+
+            <div class="detail-meta-list">
+              <div class="detail-meta-item">
+                <span class="detail-meta-key">Gelesen</span>
+                <span id="detail-read-date" class="detail-meta-val"></span>
+              </div>
+              <div id="detail-pages-wrap" class="detail-meta-item">
+                <span class="detail-meta-key">Umfang</span>
+                <span id="detail-pages-val" class="detail-meta-val"></span>
+              </div>
+            </div>
+
+            <div id="detail-note" class="detail-note-box" style="display: none;"></div>
+
+            <div class="detail-display-toggle">
+              <label class="toggle-row" for="detail-toggle-cover">
+                <span class="toggle-text">
+                  <span class="toggle-title">Frontal im Regal zeigen</span>
+                  <span class="toggle-sub">Zwischen Buchrücken und Cover-Ansicht wechseln</span>
+                </span>
+                <input id="detail-toggle-cover" type="checkbox" class="sr-only" />
+                <span class="switch-track" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div id="detail-reorder-row" class="detail-reorder-row" style="display: none;">
+              <button id="btn-move-left" class="btn-secondary" type="button" style="flex: 1;">← Nach links</button>
+              <button id="btn-move-right" class="btn-secondary" type="button" style="flex: 1;">Nach rechts →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-delete-book" class="btn-danger-ghost" type="button">Aus Regal nehmen</button>
+        <button id="btn-edit-book" class="btn-secondary" type="button">Bearbeiten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPORT MODE DIALOG -->
+  <div id="import-modal" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="import-modal-title" aria-hidden="true">
+    <div class="modal-card" style="width: min(420px, 100%);">
+      <div class="modal-header">
+        <h2 id="import-modal-title" class="modal-title">Backup importieren</h2>
+        <button id="btn-close-import" class="btn-icon-close" type="button" aria-label="Schließen">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="import-summary" style="margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-muted);"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-import-merge" class="btn-secondary" type="button">Zusammenführen</button>
+        <button id="btn-import-replace" class="btn-primary-min" type="button">Regal ersetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ===================================================================
+         CONSTANTS: USM HALLER ORIGINAL PALETTE, GENRES & EDITORIAL COLORS
+         =================================================================== */
+      const USM_COLORS = [
+        {
+          id: 'reinweiss',
+          name: 'Reinweiß',
+          swatch: '#F4F3EF',
+          panel: '#F3F2EE',
+          panelDeep: '#E8E6E0',
+          sideL: '#E4E2DC',
+          sideR: '#DDDAD2',
+          deckBack: '#E6E4DE',
+          deckFront: '#F8F7F3',
+          lip: '#FFFFFF',
+          label: 'rgba(28, 30, 34, 0.46)',
+          labelCount: 'rgba(28, 30, 34, 0.28)',
+          emptyIcon: 'rgba(28, 30, 34, 0.18)',
+          seam: 'rgba(0, 0, 0, 0.16)'
+        },
+        {
+          id: 'lichtgrau',
+          name: 'Lichtgrau',
+          swatch: '#D4D6D8',
+          panel: '#D5D7D9',
+          panelDeep: '#C7CACE',
+          sideL: '#C5C8CC',
+          sideR: '#BEC1C6',
+          deckBack: '#C9CCD0',
+          deckFront: '#E0E2E4',
+          lip: '#ECEEEF',
+          label: 'rgba(26, 28, 32, 0.52)',
+          labelCount: 'rgba(26, 28, 32, 0.30)',
+          emptyIcon: 'rgba(26, 28, 32, 0.22)',
+          seam: 'rgba(0, 0, 0, 0.18)'
+        },
+        {
+          id: 'beige',
+          name: 'USM-Beige',
+          swatch: '#D6C9B4',
+          panel: '#D6C9B4',
+          panelDeep: '#C8B9A2',
+          sideL: '#C6B79F',
+          sideR: '#BFB098',
+          deckBack: '#C9BAA3',
+          deckFront: '#E1D6C4',
+          lip: '#ECE4D6',
+          label: 'rgba(40, 33, 24, 0.54)',
+          labelCount: 'rgba(40, 33, 24, 0.32)',
+          emptyIcon: 'rgba(40, 33, 24, 0.22)',
+          seam: 'rgba(0, 0, 0, 0.18)'
+        },
+        {
+          id: 'goldgelb',
+          name: 'Goldgelb',
+          swatch: '#E5A91C',
+          panel: '#E3A81D',
+          panelDeep: '#D19712',
+          sideL: '#CF9511',
+          sideR: '#C58D0F',
+          deckBack: '#D59C15',
+          deckFront: '#EEBA38',
+          lip: '#F7CE62',
+          label: 'rgba(34, 24, 6, 0.56)',
+          labelCount: 'rgba(34, 24, 6, 0.34)',
+          emptyIcon: 'rgba(34, 24, 6, 0.22)',
+          seam: 'rgba(0, 0, 0, 0.20)'
+        },
+        {
+          id: 'rubinrot',
+          name: 'Rubinrot',
+          swatch: '#A32630',
+          panel: '#9E232D',
+          panelDeep: '#881B24',
+          sideL: '#851A23',
+          sideR: '#7C1720',
+          deckBack: '#8D1E27',
+          deckFront: '#B12D38',
+          lip: '#C84752',
+          label: 'rgba(255, 246, 244, 0.68)',
+          labelCount: 'rgba(255, 246, 244, 0.42)',
+          emptyIcon: 'rgba(255, 246, 244, 0.26)',
+          seam: 'rgba(0, 0, 0, 0.28)'
+        },
+        {
+          id: 'stahlblau',
+          name: 'Stahlblau',
+          swatch: '#26435F',
+          panel: '#26435F',
+          panelDeep: '#1E364E',
+          sideL: '#1C344B',
+          sideR: '#192E42',
+          deckBack: '#203A53',
+          deckFront: '#315273',
+          lip: '#476A8E',
+          label: 'rgba(240, 246, 252, 0.64)',
+          labelCount: 'rgba(240, 246, 252, 0.38)',
+          emptyIcon: 'rgba(240, 246, 252, 0.24)',
+          seam: 'rgba(0, 0, 0, 0.32)'
+        },
+        {
+          id: 'usmgruen',
+          name: 'USM-Grün',
+          swatch: '#0F664B',
+          panel: '#0F644A',
+          panelDeep: '#0B533D',
+          sideL: '#0A503B',
+          sideR: '#084835',
+          deckBack: '#0C5740',
+          deckFront: '#18785B',
+          lip: '#2E9172',
+          label: 'rgba(240, 252, 247, 0.66)',
+          labelCount: 'rgba(240, 252, 247, 0.40)',
+          emptyIcon: 'rgba(240, 252, 247, 0.25)',
+          seam: 'rgba(0, 0, 0, 0.28)'
+        },
+        {
+          id: 'graphit',
+          name: 'Graphitschwarz',
+          swatch: '#26282B',
+          panel: '#282A2E',
+          panelDeep: '#1E2023',
+          sideL: '#1E2023',
+          sideR: '#1A1C1F',
+          deckBack: '#222428',
+          deckFront: '#34373C',
+          lip: '#4A4E55',
+          label: 'rgba(242, 243, 245, 0.56)',
+          labelCount: 'rgba(242, 243, 245, 0.34)',
+          emptyIcon: 'rgba(242, 243, 245, 0.20)',
+          seam: 'rgba(0, 0, 0, 0.48)'
+        }
+      ];
+
+      const DEFAULT_GENRES = [
+        'Kunst, Architektur & Design',
+        'Literatur & Romane',
+        'Philosophie & Psychologie',
+        'Sachbuch',
+        'Sci-Fi & Fantasy',
+        'Krimi & Thriller',
+        'Biografie & Memoiren',
+        'Geschichte & Politik',
+        'Wirtschaft & Tech',
+        'Klassiker',
+        'Sonstiges'
+      ];
+
+      const EDITORIAL_SPINE_COLORS = [
+        '#ECE8DF', '#D9D2C5', '#272A2E', '#234B6E',
+        '#B8402E', '#255342', '#C78E28', '#7A303E',
+        '#4C5B6B', '#B56727', '#5E6B52', '#3A3248'
+      ];
+
+      const MONTH_NAMES = [
+        'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+        'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'
+      ];
+
+      const GENRE_KEYWORDS = [
+        {
+          genre: 'Kunst, Architektur & Design',
+          words: ['architect', 'architektur', 'design', 'bauhaus', 'art', 'kunst', 'photography', 'fotografie', 'typography', 'typografie', 'furniture', 'interior', 'aesthetics', 'ästhetik', 'industrial design', 'graphic', 'urban', 'cities']
+        },
+        {
+          genre: 'Krimi & Thriller',
+          words: ['thriller', 'crime', 'krimi', 'detective', 'mystery', 'murder', 'suspense', 'espionage', 'noir', 'police']
+        },
+        {
+          genre: 'Sci-Fi & Fantasy',
+          words: ['science fiction', 'sci-fi', 'scifi', 'fantasy', 'dystopia', 'dystopie', 'cyberpunk', 'space opera', 'speculative', 'utopia', 'magic', 'dragon']
+        },
+        {
+          genre: 'Biografie & Memoiren',
+          words: ['biography', 'biografie', 'biographie', 'autobiography', 'memoir', 'memoiren', 'diaries', 'tagebuch', 'letters', 'briefe', 'personal narratives']
+        },
+        {
+          genre: 'Philosophie & Psychologie',
+          words: ['philosophy', 'philosophie', 'psychology', 'psychologie', 'ethics', 'ethik', 'existential', 'stoic', 'mind', 'consciousness', 'bewusstsein', 'cognitive', 'sociology', 'soziologie', 'behavioral']
+        },
+        {
+          genre: 'Geschichte & Politik',
+          words: ['history', 'geschichte', 'politics', 'politik', 'historical', 'war', 'world history', 'civilization', 'empire', 'democracy', 'geopolitics', 'modern history']
+        },
+        {
+          genre: 'Wirtschaft & Tech',
+          words: ['business', 'economics', 'wirtschaft', 'finance', 'management', 'startup', 'technology', 'technologie', 'computer', 'programming', 'software', 'artificial intelligence', 'engineering', 'innovation']
+        },
+        {
+          genre: 'Klassiker',
+          words: ['classics', 'klassiker', 'weltliteratur', 'ancient', '19th century', '18th century', 'greek literature']
+        },
+        {
+          genre: 'Sachbuch',
+          words: ['nonfiction', 'non-fiction', 'sachbuch', 'science', 'naturwissenschaft', 'biology', 'physics', 'nature', 'medicine', 'health', 'journalism', 'reportage', 'essay', 'popular science', 'anthropology', 'education']
+        },
+        {
+          genre: 'Literatur & Romane',
+          words: ['fiction', 'roman', 'novel', 'literary', 'literatur', 'belletristik', 'erzählung', 'short stories', 'drama', 'poetry', 'lyrik', 'contemporary']
+        }
+      ];
+
+      /* Curated Starter Library (11 books, 3 face-out covers) */
+      function createStarterBooks() {
+        return [
+          {
+            id: 'demo-rams',
+            title: 'Weniger, aber besser',
+            author: 'Dieter Rams',
+            genre: 'Kunst, Architektur & Design',
+            readDateType: 'month',
+            readYear: 2026,
+            readMonth: 2,
+            readDay: null,
+            pages: 160,
+            isbn: '9783931126230',
+            coverUrl: '',
+            spineColor: '#ECE9E1',
+            displayMode: 'cover',
+            note: 'Gutes Design ist so wenig Design wie möglich.',
+            order: 0
+          },
+          {
+            id: 'demo-zumthor',
+            title: 'Atmosphären',
+            author: 'Peter Zumthor',
+            genre: 'Kunst, Architektur & Design',
+            readDateType: 'month',
+            readYear: 2025,
+            readMonth: 10,
+            readDay: null,
+            pages: 96,
+            isbn: '9783764374945',
+            coverUrl: 'https://covers.openlibrary.org/b/isbn/9783764374945-L.jpg?default=false',
+            spineColor: '#CFC8BC',
+            displayMode: 'spine',
+            note: '',
+            order: 1
+          },
+          {
+            id: 'demo-berger',
+            title: 'Ways of Seeing',
+            author: 'John Berger',
+            genre: 'Kunst, Architektur & Design',
+            readDateType: 'year',
+            readYear: 2024,
+            readMonth: null,
+            readDay: null,
+            pages: 176,
+            isbn: '9780140135152',
+            coverUrl: 'https://covers.openlibrary.org/b/isbn/9780140135152-L.jpg?default=false',
+            spineColor: '#1E2329',
+            displayMode: 'spine',
+            note: '',
+            order: 2
+          },
+          {
+            id: 'demo-calvino',
+            title: 'Die unsichtbaren Städte',
+            author: 'Italo Calvino',
+            genre: 'Literatur & Romane',
+            readDateType: 'month',
+            readYear: 2026,
+            readMonth: 1,
+            readDay: null,
+            pages: 192,
+            isbn: '9780156453806',
+            coverUrl: 'https://covers.openlibrary.org/b/isbn/9780156453806-L.jpg?default=false',
+            spineColor: '#234B6E',
+            displayMode: 'cover',
+            note: '',
+            order: 3
+          },
+          {
+            id: 'demo-frisch',
+            title: 'Stiller',
+            author: 'Max Frisch',
+            genre: 'Literatur & Romane',
+            readDateType: 'month',
+            readYear: 2025,
+            readMonth: 6,
+            readDay: null,
+            pages: 448,
+            isbn: '9783518366059',
+            coverUrl: 'https://covers.openlibrary.org/b/isbn/9783518366059-L.jpg?default=false',
+            spineColor: '#B83D2C',
+            displayMode: 'spine',
+            note: '',
+            order: 4
+          },
+          {
+            id: 'demo-murakami',
+            title: 'Naokos Lächeln',
+            author: 'Haruki Murakami',
+            genre: 'Literatur & Romane',
+            readDateType: 'year',
+            readYear: 2024,
+            readMonth: null,
+            readDay: null,
+            pages: 384,
+            isbn: '9780375704024',
+            coverUrl: 'https://covers.openlibrary.org/b/isbn/9780375704024-L.jpg?default=false',
+            spineColor: '#245240',
+            displayMode: 'spine',
+            note: '',
+            order: 5
+          },
+          {
+            id: 'demo-han',
+            title: 'Müdigkeitsgesellschaft',
+            author: 'Byung-Chul Han',
+            genre: 'Philosophie & Psychologie',
+            readDateType: 'month',
+            readYear: 2025,
+            readMonth: 11,
+            readDay: null,
+            pages: 112,
+            isbn: '9783882216165',
+            coverUrl: 'https://covers.openlibrary.org/b/isbn/9783882216165-L.jpg?default=false',
+            spineColor: '#DDD8CC',
+            displayMode: 'spine',
+            note: '',
+            order: 6
+          },
+          {
+            id: 'demo-camus',
+            title: 'Der Mythos des Sisyphos',
+            author: 'Albert Camus',
+            genre: 'Philosophie & Psychologie',
+            readDateType: 'year',
+            readYear: 2023,
+            readMonth: null,
+            readDay: null,
+            pages: 208,
+            isbn: '9780679733737',
+            coverUrl: 'https://covers.openlibrary.org/b/isbn/9780679733737-L.jpg?default=false',
+            spineColor: '#2E353B',
+            displayMode: 'spine',
+            note: '',
+            order: 7
+          },
+          {
+            id: 'demo-harari',
+            title: 'Eine kurze Geschichte der Menschheit',
+            author: 'Yuval Noah Harari',
+            genre: 'Sachbuch',
+            readDateType: 'year',
+            readYear: 2024,
+            readMonth: null,
+            readDay: null,
+            pages: 528,
+            isbn: '9780062316097',
+            coverUrl: 'https://covers.openlibrary.org/b/isbn/9780062316097-L.jpg?default=false',
+            spineColor: '#A84E32',
+            displayMode: 'spine',
+            note: '',
+            order: 8
+          },
+          {
+            id: 'demo-kahneman',
+            title: 'Schnelles Denken, langsames Denken',
+            author: 'Daniel Kahneman',
+            genre: 'Sachbuch',
+            readDateType: 'year',
+            readYear: 2023,
+            readMonth: null,
+            readDay: null,
+            pages: 608,
+            isbn: '9780374533557',
+            coverUrl: 'https://covers.openlibrary.org/b/isbn/9780374533557-L.jpg?default=false',
+            spineColor: '#CFA02E',
+            displayMode: 'spine',
+            note: '',
+            order: 9
+          },
+          {
+            id: 'demo-dune',
+            title: 'Dune – Der Wüstenplanet',
+            author: 'Frank Herbert',
+            genre: 'Sci-Fi & Fantasy',
+            readDateType: 'month',
+            readYear: 2025,
+            readMonth: 8,
+            readDay: null,
+            pages: 768,
+            isbn: '9780441172719',
+            coverUrl: 'https://covers.openlibrary.org/b/isbn/9780441172719-L.jpg?default=false',
+            spineColor: '#B56727',
+            displayMode: 'cover',
+            note: '',
+            order: 10
+          }
+        ];
+      }
+
+      /* ===================================================================
+         STORAGE LAYER (INDEXEDDB PRIMARY + LOCALSTORAGE FALLBACK)
+         =================================================================== */
+      const DB_NAME = 'usm-bibliothek-db';
+      const DB_STORE = 'state';
+      const LS_KEY = 'usm-bibliothek-state-v1';
+
+      function openDb() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) {
+              db.createObjectStore(DB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function loadPersistedState() {
+        try {
+          const db = await openDb();
+          const data = await new Promise((resolve, reject) => {
+            const tx = db.transaction(DB_STORE, 'readonly');
+            const req = tx.objectStore(DB_STORE).get('library');
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+          if (data) return data;
+        } catch (_) {
+          // Fallback to localStorage
+        }
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (_) {}
+        return null;
+      }
+
+      async function persistState(nextState) {
+        try {
+          const db = await openDb();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(DB_STORE, 'readwrite');
+            tx.objectStore(DB_STORE).put(nextState, 'library');
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (_) {}
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify(nextState));
+        } catch (_) {
+          // If localStorage quota exceeded due to many uploaded images, IndexedDB still holds everything safely
+        }
+      }
+
+      /* ===================================================================
+         APP STATE
+         =================================================================== */
+      let state = {
+        version: 1,
+        title: 'Bibliothek',
+        usmColor: 'reinweiss',
+        viewMode: 'genre', // 'genre' | 'chronological' | 'free'
+        genres: [...DEFAULT_GENRES],
+        books: createStarterBooks(),
+        isDemo: true
+      };
+
+      let searchQuery = '';
+      let activeDetailBookId = null;
+      let activeFormDateType = 'month';
+      let activeFormSpineColor = EDITORIAL_SPINE_COLORS[0];
+      let pendingImportData = null;
+      let draggedBookId = null;
+
+      /* Scanner state */
+      let scannerStream = null;
+      let scannerActive = false;
+      let scannerLoopTimer = null;
+      let zxingReader = null;
+      let zxingControls = null;
+
+      /* ===================================================================
+         DOM REFERENCES
+         =================================================================== */
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        libraryTitle: $('library-title'),
+        btnAddBook: $('btn-add-book'),
+        btnOpenMenu: $('btn-open-menu'),
+        demoBanner: $('demo-banner'),
+        btnClearDemo: $('btn-clear-demo'),
+        searchBanner: $('search-banner'),
+        searchBannerText: $('search-banner-text'),
+        btnClearSearchBanner: $('btn-clear-search-banner'),
+        usmUnit: $('usm-unit'),
+        usmGrid: $('usm-grid'),
+        usmSkeleton: $('usm-skeleton'),
+        usmFeet: $('usm-feet'),
+        tooltip: $('book-tooltip'),
+        tooltipTitle: $('tooltip-title'),
+        tooltipMeta: $('tooltip-meta'),
+        backdrop: $('backdrop'),
+        drawer: $('menu-drawer'),
+        btnCloseMenu: $('btn-close-menu'),
+        drawerSearch: $('drawer-search'),
+        btnClearSearch: $('btn-clear-search'),
+        viewSwitcher: $('view-switcher'),
+        viewHint: $('view-hint'),
+        usmColorSwatches: $('usm-color-swatches'),
+        inputLibraryName: $('input-library-name'),
+        drawerGenreChips: $('drawer-genre-chips'),
+        inputNewGenre: $('input-new-genre'),
+        btnAddGenre: $('btn-add-genre'),
+        btnExportJson: $('btn-export-json'),
+        btnImportJson: $('btn-import-json'),
+        fileImportJson: $('file-import-json'),
+        drawerBookCount: $('drawer-book-count'),
+        // Form Modal
+        formModal: $('book-form-modal'),
+        formModalTitle: $('form-modal-title'),
+        btnCloseForm: $('btn-close-form'),
+        btnCancelForm: $('btn-cancel-form'),
+        btnSaveBook: $('btn-save-book'),
+        lookupSection: $('lookup-section'),
+        inputLookup: $('input-book-lookup'),
+        btnToggleScanner: $('btn-toggle-scanner'),
+        scannerBox: $('scanner-box'),
+        scannerVideo: $('scanner-video'),
+        scannerReticle: $('scanner-reticle'),
+        scannerStatus: $('scanner-status'),
+        lookupStatus: $('lookup-status'),
+        lookupResults: $('lookup-results'),
+        bookForm: $('book-form'),
+        fieldId: $('field-id'),
+        fieldIsbn: $('field-isbn'),
+        fieldTitle: $('field-title'),
+        fieldAuthor: $('field-author'),
+        fieldGenre: $('field-genre'),
+        dateTypeSwitcher: $('date-type-switcher'),
+        dateInputsRow: $('date-inputs-row'),
+        fieldReadMonth: $('field-read-month'),
+        fieldReadYear: $('field-read-year'),
+        fieldReadExact: $('field-read-exact'),
+        formCoverPreview: $('form-cover-preview'),
+        btnUploadCover: $('btn-upload-cover'),
+        btnRemoveCover: $('btn-remove-cover'),
+        fileUploadCover: $('file-upload-cover'),
+        fieldCoverUrl: $('field-cover-url'),
+        spineColorPalette: $('spine-color-palette'),
+        fieldPages: $('field-pages'),
+        fieldDisplayCover: $('field-display-cover'),
+        noteDisclosure: $('note-disclosure'),
+        fieldNote: $('field-note'),
+        // Detail Modal
+        detailModal: $('book-detail-modal'),
+        detailHeaderGenre: $('detail-header-genre'),
+        btnCloseDetail: $('btn-close-detail'),
+        detailCoverFrame: $('detail-cover-frame'),
+        detailBookTitle: $('detail-book-title'),
+        detailBookAuthor: $('detail-book-author'),
+        detailReadDate: $('detail-read-date'),
+        detailPagesWrap: $('detail-pages-wrap'),
+        detailPagesVal: $('detail-pages-val'),
+        detailNote: $('detail-note'),
+        detailToggleCover: $('detail-toggle-cover'),
+        detailReorderRow: $('detail-reorder-row'),
+        btnMoveLeft: $('btn-move-left'),
+        btnMoveRight: $('btn-move-right'),
+        btnDeleteBook: $('btn-delete-book'),
+        btnEditBook: $('btn-edit-book'),
+        // Import Modal
+        importModal: $('import-modal'),
+        btnCloseImport: $('btn-close-import'),
+        importSummary: $('import-summary'),
+        btnImportMerge: $('btn-import-merge'),
+        btnImportReplace: $('btn-import-replace'),
+        toast: $('toast')
+      };
+
+      /* ===================================================================
+         UTILITIES
+         =================================================================== */
+      function hashString(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function generateId() {
+        return 'b-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function hexToRgb(hex) {
+        const clean = (hex || '#333333').replace('#', '').trim();
+        const full = clean.length === 3
+          ? clean.split('').map(c => c + c).join('')
+          : clean.padEnd(6, '3').slice(0, 6);
+        const num = parseInt(full, 16);
+        return {
+          r: (num >> 16) & 255,
+          g: (num >> 8) & 255,
+          b: num & 255
+        };
+      }
+
+      function getContrastInk(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+        return yiq >= 156 ? '#191A1C' : '#FAF8F4';
+      }
+
+      function pickDeterministicSpineColor(seed) {
+        return EDITORIAL_SPINE_COLORS[hashString(seed || 'book') % EDITORIAL_SPINE_COLORS.length];
+      }
+
+      function getBookSpineDimensions(book, isMobile) {
+        const seed = hashString((book.id || '') + (book.title || ''));
+        const pages = Number(book.pages) || 260;
+        const width = Math.max(24, Math.min(54, Math.round(18 + pages * 0.052)));
+        const minH = isMobile ? 152 : 178;
+        const maxH = isMobile ? 196 : 226;
+        const height = minH + (seed % (maxH - minH + 1));
+        const styleClass = ['style-serif', 'style-swiss', 'style-editorial'][seed % 3];
+        return { width, height, styleClass };
+      }
+
+      function formatReadDate(book) {
+        if (!book || book.readDateType === 'unknown' || !book.readYear) {
+          return 'Früher gelesen';
+        }
+        if (book.readDateType === 'exact' && book.readMonth && book.readDay) {
+          const d = String(book.readDay).padStart(2, '0');
+          const m = String(book.readMonth).padStart(2, '0');
+          return `${d}.${m}.${book.readYear}`;
+        }
+        if (book.readDateType === 'month' && book.readMonth) {
+          return `${MONTH_NAMES[book.readMonth - 1] || ''} ${book.readYear}`.trim();
+        }
+        return String(book.readYear);
+      }
+
+      function getReadDateSortKey(book) {
+        if (!book || book.readDateType === 'unknown' || !book.readYear) return 0;
+        const y = Number(book.readYear) || 0;
+        const m = Number(book.readMonth) || 0;
+        const d = Number(book.readDay) || 0;
+        return y * 10000 + m * 100 + d;
+      }
+
+      function mapCategoriesToGenre(categories = [], title = '') {
+        const matchWord = (text, word) => {
+          const esc = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const re = new RegExp(`(?:^|[^a-z0-9äöüß])${esc}(?:$|[^a-z0-9äöüß])`, 'i');
+          return re.test(text);
+        };
+        const catText = (categories || []).join(' ');
+        for (const entry of GENRE_KEYWORDS) {
+          if (entry.words.some((w) => matchWord(catText, w))) {
+            if (state.genres.includes(entry.genre)) return entry.genre;
+          }
+        }
+        const titleText = String(title || '');
+        for (const entry of GENRE_KEYWORDS) {
+          if (entry.words.some((w) => matchWord(titleText, w))) {
+            if (state.genres.includes(entry.genre)) return entry.genre;
+          }
+        }
+        return state.genres.includes('Literatur & Romane') ? 'Literatur & Romane' : (state.genres[0] || 'Sonstiges');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove('visible');
+        }, 2800);
+      }
+
+      function getCurrentCols() {
+        return window.innerWidth <= 860 ? 1 : 2;
+      }
+
+      /* Extract dominant tasteful spine color from cover image (CORS-safe with graceful fallback) */
+      function extractColorFromImage(url, fallbackSeed) {
+        return new Promise((resolve) => {
+          if (!url) return resolve(pickDeterministicSpineColor(fallbackSeed));
+          const img = new Image();
+          if (!url.startsWith('data:')) img.crossOrigin = 'anonymous';
+          const timer = setTimeout(() => resolve(pickDeterministicSpineColor(fallbackSeed)), 2400);
+          img.onload = () => {
+            clearTimeout(timer);
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = 24;
+              canvas.height = 36;
+              const ctx = canvas.getContext('2d', { willReadFrequently: true });
+              ctx.drawImage(img, 0, 0, 24, 36);
+              const { data } = ctx.getImageData(0, 0, 24, 36);
+              let rSum = 0, gSum = 0, bSum = 0, weightSum = 0;
+              for (let i = 0; i < data.length; i += 4) {
+                const a = data[i + 3];
+                if (a < 180) continue;
+                const r = data[i], g = data[i + 1], b = data[i + 2];
+                const max = Math.max(r, g, b);
+                const min = Math.min(r, g, b);
+                const sat = max === 0 ? 0 : (max - min) / max;
+                const lum = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+                // Prefer rich cover pigments over pure white paper margins
+                const weight = (lum > 0.94 ? 0.12 : 1) * (0.4 + sat * 1.8);
+                rSum += r * weight;
+                gSum += g * weight;
+                bSum += b * weight;
+                weightSum += weight;
+              }
+              if (weightSum > 0) {
+                const r = Math.round(rSum / weightSum);
+                const g = Math.round(gSum / weightSum);
+                const b = Math.round(bSum / weightSum);
+                const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+                return resolve(hex);
+              }
+            } catch (_) {
+              // Tainted canvas due to remote CORS policy -> fall back gracefully
+            }
+            resolve(pickDeterministicSpineColor(fallbackSeed));
+          };
+          img.onerror = () => {
+            clearTimeout(timer);
+            resolve(pickDeterministicSpineColor(fallbackSeed));
+          };
+          img.src = url;
+        });
+      }
+
+      /* Compress uploaded user cover image */
+      function compressCoverFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Datei konnte nicht gelesen werden'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Ungültiges Bildformat'));
+            img.onload = () => {
+              const maxW = 460;
+              const scale = Math.min(1, maxW / img.width);
+              const w = Math.round(img.width * scale);
+              const h = Math.round(img.height * scale);
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', 0.84));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /* ===================================================================
+         APPLY USM HALLER COLOR THEME
+         =================================================================== */
+      function applyUsmColor(colorId) {
+        const c = USM_COLORS.find((x) => x.id === colorId) || USM_COLORS[0];
+        const root = document.documentElement.style;
+        root.setProperty('--usm-panel', c.panel);
+        root.setProperty('--usm-panel-deep', c.panelDeep);
+        root.setProperty('--usm-side-l', c.sideL);
+        root.setProperty('--usm-side-r', c.sideR);
+        root.setProperty('--usm-deck-back', c.deckBack);
+        root.setProperty('--usm-deck-front', c.deckFront);
+        root.setProperty('--usm-lip', c.lip);
+        root.setProperty('--usm-label', c.label);
+        root.setProperty('--usm-label-count', c.labelCount);
+        root.setProperty('--usm-empty-icon', c.emptyIcon);
+        root.setProperty('--usm-seam', c.seam);
+
+        document.querySelectorAll('.usm-swatch-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.color === c.id);
+        });
+      }
+
+      /* ===================================================================
+         GROUPING & CHUNKING BOOKS INTO USM HALLER COMPARTMENTS
+         =================================================================== */
+      function getFilteredBooks() {
+        const q = searchQuery.trim().toLowerCase();
+        const sorted = [...state.books];
+        if (!q) return sorted;
+        return sorted.filter((b) => {
+          const hay = [b.title, b.author, b.genre, formatReadDate(b), b.note || ''].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      function estimateBookPxWidth(book, isMobile) {
+        if (book.displayMode === 'cover') return isMobile ? 132 : 162;
+        return getBookSpineDimensions(book, isMobile).width + 3;
+      }
+
+      function splitBooksIntoBays(label, books, isMobile) {
+        const maxPx = isMobile ? 310 : 475;
+        const chunks = [];
+        let current = [];
+        let acc = 0;
+
+        for (const book of books) {
+          const w = estimateBookPxWidth(book, isMobile);
+          if (current.length > 0 && acc + w > maxPx) {
+            chunks.push(current);
+            current = [book];
+            acc = w;
+          } else {
+            current.push(book);
+            acc += w;
+          }
+        }
+        if (current.length > 0) chunks.push(current);
+
+        return chunks.map((chunk, idx) => ({
+          label: chunks.length > 1 ? `${label} · ${['I', 'II', 'III', 'IV', 'V', 'VI'][idx] || (idx + 1)}` : label,
+          totalCount: chunk.length,
+          books: chunk
+        }));
+      }
+
+      function buildCompartments(filteredBooks, cols) {
+        const isMobile = cols === 1;
+        const bays = [];
+
+        if (filteredBooks.length === 0) {
+          // Show a refined minimal empty USM Haller unit (2 bays desktop / 1 bay mobile)
+          const emptyCount = cols === 2 ? 2 : 1;
+          for (let i = 0; i < emptyCount; i++) {
+            bays.push({
+              label: i === 0 ? (searchQuery ? 'Keine Treffer' : 'Dein Regal') : '',
+              totalCount: 0,
+              books: [],
+              soleEmpty: i === 0
+            });
+          }
+          return bays;
+        }
+
+        if (state.viewMode === 'genre') {
+          const byGenre = new Map();
+          for (const b of filteredBooks) {
+            const g = b.genre || 'Sonstiges';
+            if (!byGenre.has(g)) byGenre.set(g, []);
+            byGenre.get(g).push(b);
+          }
+
+          // Preserve curated genre order first, then any custom/extra genres
+          const orderedGenres = [
+            ...state.genres.filter((g) => byGenre.has(g)),
+            ...[...byGenre.keys()].filter((g) => !state.genres.includes(g))
+          ];
+
+          for (const genre of orderedGenres) {
+            const groupBooks = byGenre.get(genre).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            bays.push(...splitBooksIntoBays(genre, groupBooks, isMobile));
+          }
+        } else if (state.viewMode === 'chronological') {
+          const byYear = new Map();
+          for (const b of filteredBooks) {
+            const key = b.readDateType === 'unknown' || !b.readYear ? 'Früher gelesen' : String(b.readYear);
+            if (!byYear.has(key)) byYear.set(key, []);
+            byYear.get(key).push(b);
+          }
+
+          const yearKeys = [...byYear.keys()].sort((a, b) => {
+            if (a === 'Früher gelesen') return 1;
+            if (b === 'Früher gelesen') return -1;
+            return Number(b) - Number(a);
+          });
+
+          for (const yk of yearKeys) {
+            const groupBooks = byYear.get(yk).sort((a, b) => getReadDateSortKey(b) - getReadDateSortKey(a));
+            bays.push(...splitBooksIntoBays(yk, groupBooks, isMobile));
+          }
+        } else {
+          // Free curated shelf view: flows seamlessly across USM modules in user's exact order
+          const ordered = [...filteredBooks].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+          const chunks = splitBooksIntoBays('', ordered, isMobile);
+          chunks.forEach((chunk, idx) => {
+            bays.push({
+              label: `Fach ${idx + 1}`,
+              totalCount: chunk.books.length,
+              books: chunk.books
+            });
+          });
+        }
+
+        // Pad to complete USM Haller architectural rectangle (multiples of cols, minimum 2 bays on desktop)
+        const minBays = cols === 2 ? 2 : 1;
+        while (bays.length < minBays || bays.length % cols !== 0) {
+          bays.push({ label: '', totalCount: 0, books: [], soleEmpty: false });
+        }
+
+        return bays;
+      }
+
+      /* ===================================================================
+         RENDER SWISS TYPOGRAPHIC FALLBACK COVER
+         =================================================================== */
+      function createTypoCoverElement(book, compact = false) {
+        const bg = book.spineColor || pickDeterministicSpineColor(book.title);
+        const ink = getContrastInk(bg);
+        const div = document.createElement('div');
+        div.className = 'typo-cover';
+        div.style.backgroundColor = bg;
+        div.style.color = ink;
+
+        const yearText = book.readYear && book.readDateType !== 'unknown' ? String(book.readYear) : '';
+        div.innerHTML = `
+          <div>
+            <div class="typo-cover-author">${escapeHtml(book.author || '')}</div>
+            <div class="typo-cover-title" ${compact ? 'style="font-size:10px;"' : ''}>${escapeHtml(book.title || '')}</div>
+            <div class="typo-cover-rule"></div>
+          </div>
+          <div class="typo-cover-footer">
+            <span>${escapeHtml(yearText)}</span>
+            <span class="typo-cover-mark" aria-hidden="true"></span>
+          </div>
+        `;
+        return div;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ===================================================================
+         RENDER SINGLE BOOK ELEMENT (SPINE OR FACE-OUT COVER)
+         =================================================================== */
+      function renderBookElement(book, isMobile) {
+        const el = document.createElement('div');
+        el.className = 'book-item' + (book.displayMode === 'cover' ? ' is-cover' : '');
+        el.tabIndex = 0;
+        el.role = 'button';
+        el.dataset.bookId = book.id;
+        el.setAttribute('aria-label', `${book.title} von ${book.author}`);
+
+        if (state.viewMode === 'free' && !searchQuery) {
+          el.draggable = true;
+          el.addEventListener('dragstart', (e) => {
+            draggedBookId = book.id;
+            el.classList.add('is-dragging');
+            hideTooltip();
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', book.id);
+          });
+          el.addEventListener('dragend', () => {
+            draggedBookId = null;
+            el.classList.remove('is-dragging');
+            document.querySelectorAll('.drag-over-left').forEach((n) => n.classList.remove('drag-over-left'));
+          });
+          el.addEventListener('dragover', (e) => {
+            if (!draggedBookId || draggedBookId === book.id) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            el.classList.add('drag-over-left');
+          });
+          el.addEventListener('dragleave', () => {
+            el.classList.remove('drag-over-left');
+          });
+          el.addEventListener('drop', (e) => {
+            e.preventDefault();
+            el.classList.remove('drag-over-left');
+            if (draggedBookId && draggedBookId !== book.id) {
+              reorderBookBefore(draggedBookId, book.id);
+            }
+          });
+        }
+
+        if (book.displayMode === 'cover') {
+          const card = document.createElement('div');
+          card.className = 'book-cover-card';
+          card.style.setProperty('--cover-bg', book.spineColor || pickDeterministicSpineColor(book.title));
+          card.appendChild(createTypoCoverElement(book));
+
+          if (book.coverUrl) {
+            const img = document.createElement('img');
+            img.className = 'book-cover-img';
+            img.alt = `Cover von ${book.title}`;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.src = book.coverUrl;
+            img.onerror = () => img.remove();
+            img.onload = () => {
+              // Guard against 1x1 transparent placeholder images
+              if (img.naturalWidth < 20 || img.naturalHeight < 20) img.remove();
+            };
+            card.appendChild(img);
+          }
+          el.appendChild(card);
+        } else {
+          const { width, height, styleClass } = getBookSpineDimensions(book, isMobile);
+          const bg = book.spineColor || pickDeterministicSpineColor(book.title);
+          const ink = getContrastInk(bg);
+
+          const spine = document.createElement('div');
+          spine.className = `book-spine ${styleClass}`;
+          spine.style.width = `${width}px`;
+          spine.style.height = `${height}px`;
+          spine.style.backgroundColor = bg;
+          spine.style.color = ink;
+
+          // Author surname for crisp spine typography
+          const authorParts = (book.author || '').trim().split(/\s+/);
+          const shortAuthor = authorParts.length > 1 ? authorParts[authorParts.length - 1] : (book.author || '');
+
+          spine.innerHTML = `
+            <div class="spine-inner">
+              <span class="spine-band" aria-hidden="true"></span>
+              <div class="spine-text-flow">
+                <span class="spine-title">${escapeHtml(book.title)}</span>
+                <span class="spine-dot" aria-hidden="true"></span>
+                <span class="spine-author">${escapeHtml(shortAuthor)}</span>
+              </div>
+              <span class="spine-band" aria-hidden="true"></span>
+            </div>
+          `;
+          el.appendChild(spine);
+        }
+
+        // Hover tooltip on pointer devices
+        el.addEventListener('mouseenter', () => showTooltip(el, book));
+        el.addEventListener('mouseleave', hideTooltip);
+
+        // Open detail modal on click / Enter
+        el.addEventListener('click', () => {
+          hideTooltip();
+          openDetailModal(book.id);
+        });
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            hideTooltip();
+            openDetailModal(book.id);
+          }
+        });
+
+        return el;
+      }
+
+      function showTooltip(targetEl, book) {
+        if (window.matchMedia('(hover: none)').matches) return;
+        const rect = targetEl.getBoundingClientRect();
+        els.tooltipTitle.textContent = book.title;
+        els.tooltipMeta.textContent = `${book.author} · ${formatReadDate(book)}`;
+        els.tooltip.style.left = `${Math.max(120, Math.min(window.innerWidth - 120, rect.left + rect.width / 2))}px`;
+        els.tooltip.style.top = `${Math.max(58, rect.top)}px`;
+        els.tooltip.classList.add('visible');
+        els.tooltip.setAttribute('aria-hidden', 'false');
+      }
+
+      function hideTooltip() {
+        els.tooltip.classList.remove('visible');
+        els.tooltip.setAttribute('aria-hidden', 'true');
+      }
+
+      /* ===================================================================
+         RENDER COMPLETE USM HALLER SHELF + CHROME TUBES, BALLS & FEET
+         =================================================================== */
+      function renderShelf() {
+        const cols = getCurrentCols();
+        const isMobile = cols === 1;
+        const filtered = getFilteredBooks();
+        const bays = buildCompartments(filtered, cols);
+        const rows = Math.ceil(bays.length / cols);
+
+        // Update header & context banners
+        els.libraryTitle.textContent = state.title || 'Bibliothek';
+        document.title = state.title || 'Bibliothek';
+        els.inputLibraryName.value = state.title || 'Bibliothek';
+
+        const total = state.books.length;
+        els.drawerBookCount.textContent = total === 1 ? '1 Buch' : `${total} Bücher`;
+
+        els.demoBanner.classList.toggle('hidden', !state.isDemo || total === 0);
+
+        const hasFilter = searchQuery.trim().length > 0;
+        els.btnOpenMenu.classList.toggle('has-filter', hasFilter);
+        els.searchBanner.classList.toggle('hidden', !hasFilter);
+        if (hasFilter) {
+          els.searchBannerText.textContent = `Suche „${searchQuery.trim()}“ · ${filtered.length} ${filtered.length === 1 ? 'Treffer' : 'Treffer'}`;
+        }
+
+        // Render bays
+        els.usmGrid.innerHTML = '';
+        for (const bay of bays) {
+          const bayEl = document.createElement('div');
+          const isEmpty = bay.books.length === 0;
+          bayEl.className = 'usm-bay' + (isEmpty ? ' is-empty' : '') + (bay.soleEmpty ? ' is-sole-empty' : '');
+
+          const deck = document.createElement('div');
+          deck.className = 'usm-deck';
+          bayEl.appendChild(deck);
+
+          if (bay.label) {
+            const header = document.createElement('div');
+            header.className = 'usm-bay-header';
+            header.innerHTML = `
+              <span class="usm-bay-label">${escapeHtml(bay.label)}</span>
+              ${bay.totalCount > 0 ? `<span class="usm-bay-count">${bay.totalCount}</span>` : ''}
+            `;
+            bayEl.appendChild(header);
+          }
+
+          if (isEmpty) {
+            const emptyAction = document.createElement('div');
+            emptyAction.className = 'usm-empty-plus';
+            emptyAction.innerHTML = bay.soleEmpty
+              ? `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 4V18M4 11H18" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg><span>${hasFilter ? 'Keine passenden Bücher gefunden' : 'Erstes Buch ins Regal stellen'}</span>`
+              : `<svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg>`;
+            bayEl.appendChild(emptyAction);
+            if (!hasFilter) {
+              bayEl.tabIndex = 0;
+              bayEl.setAttribute('aria-label', 'Buch hinzufügen');
+              bayEl.addEventListener('click', () => openAddBookModal());
+            }
+          } else {
+            const track = document.createElement('div');
+            track.className = 'usm-books-track';
+            for (const book of bay.books) {
+              track.appendChild(renderBookElement(book, isMobile));
+            }
+            bayEl.appendChild(track);
+          }
+
+          els.usmGrid.appendChild(bayEl);
+        }
+
+        // Render exact mathematical USM Haller Chrome Skeleton Overlay
+        renderChromeSkeleton(rows, cols);
+      }
+
+      function renderChromeSkeleton(rows, cols) {
+        els.usmSkeleton.innerHTML = '';
+        els.usmFeet.innerHTML = '';
+
+        // 1. Horizontal chrome steel rails (rows + 1)
+        for (let r = 0; r <= rows; r++) {
+          const rail = document.createElement('div');
+          rail.className = 'usm-tube-h';
+          rail.style.top = `calc(${r} * (var(--bay-h) + var(--tube)))`;
+          els.usmSkeleton.appendChild(rail);
+        }
+
+        // 2. Vertical chrome steel posts (cols + 1)
+        const colLeftExpr = (c) => {
+          if (c === 0) return '0px';
+          if (c === cols) return 'calc(100% - var(--tube))';
+          return `calc(${(c / cols) * 100}% - var(--tube) / 2)`;
+        };
+
+        const colCenterExpr = (c) => {
+          if (c === 0) return 'calc(var(--tube) / 2)';
+          if (c === cols) return 'calc(100% - var(--tube) / 2)';
+          return `${(c / cols) * 100}%`;
+        };
+
+        for (let c = 0; c <= cols; c++) {
+          const post = document.createElement('div');
+          post.className = 'usm-tube-v';
+          post.style.left = colLeftExpr(c);
+          els.usmSkeleton.appendChild(post);
+
+          // Adjustable USM Chrome Leveling Foot beneath every vertical post
+          const foot = document.createElement('div');
+          foot.className = 'usm-foot';
+          foot.style.left = colCenterExpr(c);
+          foot.innerHTML = '<div class="usm-foot-stem"></div><div class="usm-foot-base"></div>';
+          els.usmFeet.appendChild(foot);
+        }
+
+        // 3. Spherical Chrome Ball Joints at every grid intersection
+        for (let r = 0; r <= rows; r++) {
+          for (let c = 0; c <= cols; c++) {
+            const ball = document.createElement('div');
+            ball.className = 'usm-ball';
+            ball.style.top = `calc(${r} * (var(--bay-h) + var(--tube)) + var(--tube) / 2)`;
+            ball.style.left = colCenterExpr(c);
+            els.usmSkeleton.appendChild(ball);
+          }
+        }
+      }
+
+      /* ===================================================================
+         DRAWER UI RENDERING
+         =================================================================== */
+      function renderDrawerControls() {
+        // View mode buttons
+        const hints = {
+          genre: 'Bücher werden automatisch nach Genre in eigene USM-Fächer sortiert.',
+          chronological: 'Bücher werden nach Lesejahr gruppiert – neueste oben.',
+          free: 'Alle Bücher fließen frei durchs Regal. Per Drag & Drop (oder im Buch-Detail) frei umsortierbar.'
+        };
+        els.viewSwitcher.querySelectorAll('.seg-btn').forEach((btn) => {
+          const active = btn.dataset.view === state.viewMode;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+        els.viewHint.textContent = hints[state.viewMode] || '';
+
+        // USM color swatches
+        if (!els.usmColorSwatches.childElementCount) {
+          for (const c of USM_COLORS) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'usm-swatch-btn';
+            btn.dataset.color = c.id;
+            btn.innerHTML = `
+              <span class="usm-swatch-circle" style="background: ${c.swatch};"></span>
+              <span class="usm-swatch-name">${escapeHtml(c.name)}</span>
+            `;
+            btn.addEventListener('click', () => {
+              state.usmColor = c.id;
+              applyUsmColor(c.id);
+              saveAndSync();
+            });
+            els.usmColorSwatches.appendChild(btn);
+          }
+        }
+        applyUsmColor(state.usmColor);
+
+        // Genre chips
+        els.drawerGenreChips.innerHTML = '';
+        for (const g of state.genres) {
+          const chip = document.createElement('span');
+          chip.className = 'genre-chip';
+          chip.innerHTML = `<span>${escapeHtml(g)}</span>`;
+          if (!DEFAULT_GENRES.includes(g)) {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'genre-chip-del';
+            del.title = 'Eigenes Genre entfernen';
+            del.textContent = '×';
+            del.addEventListener('click', () => {
+              state.genres = state.genres.filter((x) => x !== g);
+              state.books.forEach((b) => {
+                if (b.genre === g) b.genre = 'Sonstiges';
+              });
+              saveAndSync();
+              renderDrawerControls();
+              renderShelf();
+            });
+            chip.appendChild(del);
+          }
+          els.drawerGenreChips.appendChild(chip);
+        }
+      }
+
+      /* ===================================================================
+         BOOK SEARCH ENGINE (GOOGLE BOOKS + OPEN LIBRARY)
+         =================================================================== */
+      let lookupDebounce = null;
+      let lookupAbortController = null;
+
+      function normalizeIsbn(str) {
+        const cleaned = str.replace(/[-\s]/g, '');
+        if (/^(97[89]\d{10}|\d{9}[\dXx])$/.test(cleaned)) return cleaned;
+        return null;
+      }
+
+      async function performBookLookup(rawQuery, autoPickFirst = false) {
+        const q = rawQuery.trim();
+        if (q.length < 2) {
+          els.lookupResults.style.display = 'none';
+          els.lookupStatus.style.display = 'none';
+          return;
+        }
+
+        if (lookupAbortController) lookupAbortController.abort();
+        lookupAbortController = new AbortController();
+        const signal = lookupAbortController.signal;
+
+        els.lookupStatus.style.display = 'block';
+        els.lookupStatus.textContent = 'Suche Bücher & Cover …';
+        els.lookupResults.style.display = 'none';
+
+        const isbn = normalizeIsbn(q);
+        const gbQuery = isbn ? `isbn:${isbn}` : q;
+        const olUrl = isbn
+          ? `https://openlibrary.org/search.json?isbn=${encodeURIComponent(isbn)}&limit=5&fields=key,title,author_name,isbn,cover_i,number_of_pages_median,subject`
+          : `https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=8&fields=key,title,author_name,isbn,cover_i,number_of_pages_median,subject`;
+        const gbUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(gbQuery)}&maxResults=8&printType=books`;
+
+        const [gbRes, olRes] = await Promise.allSettled([
+          fetch(gbUrl, { signal }).then((r) => (r.ok ? r.json() : null)),
+          fetch(olUrl, { signal }).then((r) => (r.ok ? r.json() : null))
+        ]);
+
+        if (signal.aborted) return;
+
+        const results = [];
+        const seen = new Set();
+
+        const pushCandidate = (item) => {
+          const key = (item.title + '|' + item.author).toLowerCase().replace(/[^a-z0-9äöüß]/g, '').slice(0, 48);
+          if (!item.title || seen.has(key)) return;
+          seen.add(key);
+          results.push(item);
+        };
+
+        // Parse Google Books results
+        if (gbRes.status === 'fulfilled' && gbRes.value && Array.isArray(gbRes.value.items)) {
+          for (const entry of gbRes.value.items) {
+            const info = entry.volumeInfo || {};
+            if (!info.title) continue;
+            let cover = (info.imageLinks && (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail)) || '';
+            if (cover) {
+              cover = cover.replace(/^http:\/\//i, 'https://').replace(/&edge=curl/i, '').replace(/zoom=1/i, 'zoom=2');
+            }
+            const identifiers = info.industryIdentifiers || [];
+            const isbn13 = (identifiers.find((x) => x.type === 'ISBN_13') || identifiers[0] || {}).identifier || isbn || '';
+            if (!cover && isbn13) {
+              cover = `https://covers.openlibrary.org/b/isbn/${isbn13}-L.jpg?default=false`;
+            }
+            pushCandidate({
+              title: info.title,
+              author: Array.isArray(info.authors) ? info.authors.join(', ') : '',
+              pages: info.pageCount || null,
+              isbn: isbn13,
+              coverUrl: cover,
+              genre: mapCategoriesToGenre(info.categories || [], info.title)
+            });
+          }
+        }
+
+        // Parse Open Library results
+        if (olRes.status === 'fulfilled' && olRes.value && Array.isArray(olRes.value.docs)) {
+          for (const doc of olRes.value.docs) {
+            if (!doc.title) continue;
+            const docIsbn = (Array.isArray(doc.isbn) && (doc.isbn.find((x) => x.length === 13) || doc.isbn[0])) || isbn || '';
+            let cover = '';
+            if (doc.cover_i) {
+              cover = `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg?default=false`;
+            } else if (docIsbn) {
+              cover = `https://covers.openlibrary.org/b/isbn/${docIsbn}-L.jpg?default=false`;
+            }
+            pushCandidate({
+              title: doc.title,
+              author: Array.isArray(doc.author_name) ? doc.author_name.slice(0, 2).join(', ') : '',
+              pages: doc.number_of_pages_median || null,
+              isbn: docIsbn,
+              coverUrl: cover,
+              genre: mapCategoriesToGenre(doc.subject || [], doc.title)
+            });
+          }
+        }
+
+        if (results.length === 0) {
+          els.lookupStatus.textContent = 'Keine Online-Treffer gefunden – du kannst das Buch einfach direkt unten eintragen.';
+          els.lookupResults.style.display = 'none';
+          return;
+        }
+
+        if (autoPickFirst && results.length > 0) {
+          applySearchResultToForm(results[0]);
+          els.lookupStatus.textContent = `ISBN erkannt: „${results[0].title}“ übernommen.`;
+          els.lookupResults.style.display = 'none';
+          return;
+        }
+
+        els.lookupStatus.style.display = 'none';
+        els.lookupResults.innerHTML = '';
+        for (const item of results.slice(0, 6)) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'search-result-item';
+          btn.innerHTML = `
+            <div class="search-result-thumb-wrap">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="3" y="2" width="10" height="12" rx="1" stroke="currentColor" stroke-width="1.2"/>
+                <path d="M5.5 2V14" stroke="currentColor" stroke-width="1.1"/>
+              </svg>
+              ${item.coverUrl
+                ? `<img class="search-result-thumb" src="${escapeHtml(item.coverUrl)}" alt="" loading="lazy" onerror="this.remove()" />`
+                : ''}
+            </div>
+            <div class="search-result-info">
+              <div class="search-result-title">${escapeHtml(item.title)}</div>
+              <div class="search-result-meta">${escapeHtml(item.author || 'Unbekannte:r Autor:in')}${item.pages ? ` · ${item.pages} S.` : ''}</div>
+            </div>
+            <span class="search-result-genre">${escapeHtml(item.genre)}</span>
+          `;
+          btn.addEventListener('click', () => {
+            applySearchResultToForm(item);
+            els.lookupResults.style.display = 'none';
+          });
+          els.lookupResults.appendChild(btn);
+        }
+        els.lookupResults.style.display = 'flex';
+      }
+
+      async function applySearchResultToForm(item) {
+        els.fieldTitle.value = item.title || '';
+        els.fieldAuthor.value = item.author || '';
+        els.fieldIsbn.value = item.isbn || '';
+        if (item.genre && state.genres.includes(item.genre)) {
+          els.fieldGenre.value = item.genre;
+        }
+        if (item.pages) {
+          els.fieldPages.value = String(item.pages);
+        }
+        els.fieldCoverUrl.value = item.coverUrl || '';
+        updateFormCoverPreview();
+
+        const extracted = await extractColorFromImage(item.coverUrl, item.title);
+        setFormSpineColor(extracted);
+      }
+
+      /* ===================================================================
+         ISBN CAMERA BARCODE SCANNER (NATIVE + ZXING FALLBACK)
+         =================================================================== */
+      function loadZxingScript() {
+        return new Promise((resolve, reject) => {
+          if (window.ZXingBrowser) return resolve(window.ZXingBrowser);
+          const script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js';
+          script.async = true;
+          script.onload = () => (window.ZXingBrowser ? resolve(window.ZXingBrowser) : reject(new Error('ZXing nicht geladen')));
+          script.onerror = () => reject(new Error('Barcode-Bibliothek konnte offline nicht geladen werden'));
+          document.head.appendChild(script);
+        });
+      }
+
+      async function startIsbnScanner() {
+        if (scannerActive) {
+          stopIsbnScanner();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Kamera-Zugriff wird auf diesem Gerät oder ohne HTTPS nicht unterstützt.');
+          return;
+        }
+
+        scannerActive = true;
+        els.btnToggleScanner.classList.add('active');
+        els.scannerBox.classList.add('active');
+        els.scannerReticle.classList.remove('detected');
+        els.scannerStatus.textContent = 'Kamera wird geöffnet …';
+
+        const onDetectedCode = (rawCode) => {
+          const isbn = normalizeIsbn(String(rawCode || ''));
+          if (!isbn) return false;
+          els.scannerReticle.classList.add('detected');
+          els.scannerStatus.textContent = `ISBN ${isbn} erkannt!`;
+          if (navigator.vibrate) navigator.vibrate(45);
+          setTimeout(() => {
+            stopIsbnScanner();
+            els.inputLookup.value = isbn;
+            performBookLookup(isbn, true);
+          }, 320);
+          return true;
+        };
+
+        try {
+          let useNative = false;
+          if ('BarcodeDetector' in window) {
+            try {
+              const supported = await window.BarcodeDetector.getSupportedFormats();
+              useNative = supported.includes('ean_13');
+            } catch (_) {
+              useNative = false;
+            }
+          }
+
+          if (useNative) {
+            scannerStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } },
+              audio: false
+            });
+            if (!scannerActive) {
+              stopIsbnScanner();
+              return;
+            }
+            els.scannerVideo.srcObject = scannerStream;
+            await els.scannerVideo.play();
+            els.scannerStatus.textContent = 'Buch-Barcode (ISBN) in den Rahmen halten …';
+
+            const detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'] });
+            const tick = async () => {
+              if (!scannerActive) return;
+              try {
+                const codes = await detector.detect(els.scannerVideo);
+                for (const c of codes) {
+                  if (onDetectedCode(c.rawValue)) return;
+                }
+              } catch (_) {}
+              scannerLoopTimer = setTimeout(tick, 180);
+            };
+            tick();
+          } else {
+            els.scannerStatus.textContent = 'Barcode-Scanner wird geladen …';
+            const ZXing = await loadZxingScript();
+            if (!scannerActive) return;
+            zxingReader = new ZXing.BrowserMultiFormatReader();
+            els.scannerStatus.textContent = 'Buch-Barcode (ISBN) in den Rahmen halten …';
+            zxingControls = await zxingReader.decodeFromConstraints(
+              { video: { facingMode: { ideal: 'environment' } }, audio: false },
+              els.scannerVideo,
+              (result) => {
+                if (result && scannerActive) {
+                  onDetectedCode(result.getText());
+                }
+              }
+            );
+          }
+        } catch (err) {
+          stopIsbnScanner();
+          showToast('Kamera-Scanner nicht verfügbar (Berechtigung oder HTTPS erforderlich).');
+        }
+      }
+
+      function stopIsbnScanner() {
+        scannerActive = false;
+        clearTimeout(scannerLoopTimer);
+        scannerLoopTimer = null;
+        if (zxingControls && typeof zxingControls.stop === 'function') {
+          try { zxingControls.stop(); } catch (_) {}
+        }
+        zxingControls = null;
+        if (scannerStream) {
+          scannerStream.getTracks().forEach((t) => t.stop());
+          scannerStream = null;
+        }
+        if (els.scannerVideo.srcObject) {
+          try {
+            els.scannerVideo.srcObject.getTracks().forEach((t) => t.stop());
+          } catch (_) {}
+          els.scannerVideo.srcObject = null;
+        }
+        els.btnToggleScanner.classList.remove('active');
+        els.scannerBox.classList.remove('active');
+      }
+
+      /* ===================================================================
+         BOOK FORM MODAL (ADD & EDIT)
+         =================================================================== */
+      function populateFormSelects() {
+        // Months
+        if (!els.fieldReadMonth.childElementCount) {
+          MONTH_NAMES.forEach((m, i) => {
+            const opt = document.createElement('option');
+            opt.value = String(i + 1);
+            opt.textContent = m;
+            els.fieldReadMonth.appendChild(opt);
+          });
+        }
+        // Genres
+        const currentVal = els.fieldGenre.value;
+        els.fieldGenre.innerHTML = '';
+        for (const g of state.genres) {
+          const opt = document.createElement('option');
+          opt.value = g;
+          opt.textContent = g;
+          els.fieldGenre.appendChild(opt);
+        }
+        if (currentVal && state.genres.includes(currentVal)) {
+          els.fieldGenre.value = currentVal;
+        }
+
+        // Spine color palette
+        if (!els.spineColorPalette.childElementCount) {
+          for (const hex of EDITORIAL_SPINE_COLORS) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'spine-dot-btn';
+            btn.dataset.hex = hex;
+            btn.style.backgroundColor = hex;
+            btn.title = hex;
+            btn.addEventListener('click', () => setFormSpineColor(hex));
+            els.spineColorPalette.appendChild(btn);
+          }
+          const picker = document.createElement('input');
+          picker.type = 'color';
+          picker.id = 'spine-color-custom';
+          picker.className = 'color-picker-native';
+          picker.title = 'Eigene Buchrücken-Farbe wählen';
+          picker.addEventListener('input', (e) => setFormSpineColor(e.target.value));
+          els.spineColorPalette.appendChild(picker);
+        }
+      }
+
+      function setFormSpineColor(hex) {
+        activeFormSpineColor = hex || EDITORIAL_SPINE_COLORS[0];
+        els.spineColorPalette.querySelectorAll('.spine-dot-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.hex.toLowerCase() === activeFormSpineColor.toLowerCase());
+        });
+        const customInput = $('spine-color-custom');
+        if (customInput) customInput.value = activeFormSpineColor;
+        updateFormCoverPreview();
+      }
+
+      function setFormDateType(type) {
+        activeFormDateType = type;
+        els.dateTypeSwitcher.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.dateType === type);
+        });
+
+        els.dateInputsRow.style.display = type === 'unknown' ? 'none' : 'grid';
+        els.fieldReadMonth.style.display = type === 'month' ? 'block' : 'none';
+        els.fieldReadYear.style.display = (type === 'month' || type === 'year') ? 'block' : 'none';
+        els.fieldReadYear.style.gridColumn = type === 'year' ? '1 / -1' : 'auto';
+        els.fieldReadExact.style.display = type === 'exact' ? 'block' : 'none';
+      }
+
+      function updateFormCoverPreview() {
+        const url = els.fieldCoverUrl.value.trim();
+        els.formCoverPreview.innerHTML = '';
+        els.formCoverPreview.style.backgroundColor = activeFormSpineColor;
+        els.formCoverPreview.style.color = getContrastInk(activeFormSpineColor);
+        els.btnRemoveCover.style.display = url ? 'inline-flex' : 'none';
+
+        const fallbackText = document.createElement('span');
+        fallbackText.textContent = els.fieldTitle.value.trim().slice(0, 26) || 'Cover';
+        els.formCoverPreview.appendChild(fallbackText);
+
+        if (url) {
+          const img = document.createElement('img');
+          img.src = url;
+          img.alt = 'Cover-Vorschau';
+          img.onerror = () => img.remove();
+          els.formCoverPreview.appendChild(img);
+        }
+      }
+
+      function openAddBookModal(editBook = null) {
+        closeDrawer();
+        closeDetailModal(false);
+        populateFormSelects();
+        stopIsbnScanner();
+
+        els.inputLookup.value = '';
+        els.lookupResults.innerHTML = '';
+        els.lookupResults.style.display = 'none';
+        els.lookupStatus.style.display = 'none';
+
+        const now = new Date();
+        if (editBook) {
+          els.formModalTitle.textContent = 'Buch bearbeiten';
+          els.btnSaveBook.textContent = 'Änderungen speichern';
+          els.lookupSection.style.display = 'none';
+
+          els.fieldId.value = editBook.id;
+          els.fieldIsbn.value = editBook.isbn || '';
+          els.fieldTitle.value = editBook.title || '';
+          els.fieldAuthor.value = editBook.author || '';
+          els.fieldGenre.value = state.genres.includes(editBook.genre) ? editBook.genre : state.genres[0];
+          els.fieldPages.value = editBook.pages ? String(editBook.pages) : '';
+          els.fieldCoverUrl.value = editBook.coverUrl || '';
+          els.fieldDisplayCover.checked = editBook.displayMode === 'cover';
+          els.fieldNote.value = editBook.note || '';
+          els.noteDisclosure.open = Boolean(editBook.note && editBook.note.trim());
+
+          setFormDateType(editBook.readDateType || 'month');
+          els.fieldReadYear.value = editBook.readYear || now.getFullYear();
+          els.fieldReadMonth.value = String(editBook.readMonth || (now.getMonth() + 1));
+          if (editBook.readYear && editBook.readMonth && editBook.readDay) {
+            els.fieldReadExact.value = `${editBook.readYear}-${String(editBook.readMonth).padStart(2, '0')}-${String(editBook.readDay).padStart(2, '0')}`;
+          } else {
+            els.fieldReadExact.value = now.toISOString().slice(0, 10);
+          }
+
+          setFormSpineColor(editBook.spineColor || pickDeterministicSpineColor(editBook.title));
+        } else {
+          els.formModalTitle.textContent = 'Buch hinzufügen';
+          els.btnSaveBook.textContent = 'Ins Regal stellen';
+          els.lookupSection.style.display = 'block';
+
+          els.fieldId.value = '';
+          els.fieldIsbn.value = '';
+          els.fieldTitle.value = '';
+          els.fieldAuthor.value = '';
+          els.fieldGenre.value = state.genres[0] || 'Literatur & Romane';
+          els.fieldPages.value = '';
+          els.fieldCoverUrl.value = '';
+          els.fieldDisplayCover.checked = false;
+          els.fieldNote.value = '';
+          els.noteDisclosure.open = false;
+
+          setFormDateType('month');
+          els.fieldReadYear.value = String(now.getFullYear());
+          els.fieldReadMonth.value = String(now.getMonth() + 1);
+          els.fieldReadExact.value = now.toISOString().slice(0, 10);
+
+          setFormSpineColor(EDITORIAL_SPINE_COLORS[state.books.length % EDITORIAL_SPINE_COLORS.length]);
+        }
+
+        updateFormCoverPreview();
+        els.backdrop.classList.add('open');
+        els.formModal.classList.add('open');
+        els.formModal.setAttribute('aria-hidden', 'false');
+        setTimeout(() => {
+          (editBook ? els.fieldTitle : els.inputLookup).focus();
+        }, 120);
+      }
+
+      function closeFormModal() {
+        stopIsbnScanner();
+        els.formModal.classList.remove('open');
+        els.formModal.setAttribute('aria-hidden', 'true');
+        if (!els.detailModal.classList.contains('open') && !els.drawer.classList.contains('open') && !els.importModal.classList.contains('open')) {
+          els.backdrop.classList.remove('open');
+        }
+      }
+
+      function handleSaveBook(e) {
+        e.preventDefault();
+        const title = els.fieldTitle.value.trim();
+        const author = els.fieldAuthor.value.trim();
+        if (!title || !author) {
+          showToast('Bitte gib mindestens Titel und Autor:in an.');
+          (!title ? els.fieldTitle : els.fieldAuthor).focus();
+          return;
+        }
+
+        let readYear = null;
+        let readMonth = null;
+        let readDay = null;
+        if (activeFormDateType === 'year') {
+          readYear = parseInt(els.fieldReadYear.value, 10) || new Date().getFullYear();
+        } else if (activeFormDateType === 'month') {
+          readYear = parseInt(els.fieldReadYear.value, 10) || new Date().getFullYear();
+          readMonth = parseInt(els.fieldReadMonth.value, 10) || 1;
+        } else if (activeFormDateType === 'exact' && els.fieldReadExact.value) {
+          const [y, m, d] = els.fieldReadExact.value.split('-').map(Number);
+          readYear = y || new Date().getFullYear();
+          readMonth = m || 1;
+          readDay = d || 1;
+        }
+
+        const existingId = els.fieldId.value;
+        const pagesVal = parseInt(els.fieldPages.value, 10);
+        const bookPayload = {
+          id: existingId || generateId(),
+          title,
+          author,
+          genre: els.fieldGenre.value || 'Sonstiges',
+          readDateType: activeFormDateType,
+          readYear,
+          readMonth,
+          readDay,
+          pages: Number.isFinite(pagesVal) && pagesVal >= 20 ? Math.min(2000, pagesVal) : null,
+          isbn: els.fieldIsbn.value.trim(),
+          coverUrl: els.fieldCoverUrl.value.trim(),
+          spineColor: activeFormSpineColor,
+          displayMode: els.fieldDisplayCover.checked ? 'cover' : 'spine',
+          note: els.fieldNote.value.trim()
+        };
+
+        if (existingId) {
+          const idx = state.books.findIndex((b) => b.id === existingId);
+          if (idx >= 0) {
+            bookPayload.order = state.books[idx].order ?? idx;
+            state.books[idx] = bookPayload;
+          }
+          showToast('Änderungen gespeichert.');
+        } else {
+          const maxOrder = state.books.reduce((m, b) => Math.max(m, b.order ?? 0), -1);
+          bookPayload.order = maxOrder + 1;
+          state.books.push(bookPayload);
+          showToast(`„${title}“ ins Regal gestellt.`);
+        }
+
+        closeFormModal();
+        saveAndSync();
+        renderShelf();
+      }
+
+      /* ===================================================================
+         BOOK DETAIL MODAL
+         =================================================================== */
+      function openDetailModal(bookId) {
+        const book = state.books.find((b) => b.id === bookId);
+        if (!book) return;
+        activeDetailBookId = bookId;
+
+        els.detailHeaderGenre.textContent = book.genre || 'Sonstiges';
+        els.detailBookTitle.textContent = book.title;
+        els.detailBookAuthor.textContent = book.author;
+        els.detailReadDate.textContent = formatReadDate(book);
+
+        if (book.pages) {
+          els.detailPagesWrap.style.display = 'flex';
+          els.detailPagesVal.textContent = `${book.pages} Seiten`;
+        } else {
+          els.detailPagesWrap.style.display = 'none';
+        }
+
+        if (book.note && book.note.trim()) {
+          els.detailNote.textContent = book.note.trim();
+          els.detailNote.style.display = 'block';
+        } else {
+          els.detailNote.style.display = 'none';
+        }
+
+        els.detailToggleCover.checked = book.displayMode === 'cover';
+        els.detailReorderRow.style.display = state.viewMode === 'free' ? 'flex' : 'none';
+
+        // Cover visual
+        els.detailCoverFrame.innerHTML = '';
+        els.detailCoverFrame.appendChild(createTypoCoverElement(book));
+        if (book.coverUrl) {
+          const img = document.createElement('img');
+          img.src = book.coverUrl;
+          img.alt = `Cover von ${book.title}`;
+          img.onerror = () => img.remove();
+          img.onload = () => {
+            if (img.naturalWidth < 20 || img.naturalHeight < 20) img.remove();
+          };
+          els.detailCoverFrame.appendChild(img);
+        }
+
+        els.backdrop.classList.add('open');
+        els.detailModal.classList.add('open');
+        els.detailModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeDetailModal(clearBackdrop = true) {
+        activeDetailBookId = null;
+        els.detailModal.classList.remove('open');
+        els.detailModal.setAttribute('aria-hidden', 'true');
+        if (clearBackdrop && !els.formModal.classList.contains('open') && !els.drawer.classList.contains('open')) {
+          els.backdrop.classList.remove('open');
+        }
+      }
+
+      /* ===================================================================
+         REORDERING IN FREE SHELF VIEW
+         =================================================================== */
+      function normalizeOrders() {
+        const sorted = [...state.books].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        sorted.forEach((b, i) => { b.order = i; });
+      }
+
+      function reorderBookBefore(sourceId, targetId) {
+        normalizeOrders();
+        const sorted = [...state.books].sort((a, b) => a.order - b.order);
+        const fromIdx = sorted.findIndex((b) => b.id === sourceId);
+        const toIdx = sorted.findIndex((b) => b.id === targetId);
+        if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
+
+        const [moved] = sorted.splice(fromIdx, 1);
+        sorted.splice(toIdx, 0, moved);
+        sorted.forEach((b, i) => { b.order = i; });
+        state.books = sorted;
+        saveAndSync();
+        renderShelf();
+      }
+
+      function nudgeBookOrder(bookId, delta) {
+        normalizeOrders();
+        const sorted = [...state.books].sort((a, b) => a.order - b.order);
+        const idx = sorted.findIndex((b) => b.id === bookId);
+        const target = idx + delta;
+        if (idx < 0 || target < 0 || target >= sorted.length) return;
+        const [moved] = sorted.splice(idx, 1);
+        sorted.splice(target, 0, moved);
+        sorted.forEach((b, i) => { b.order = i; });
+        state.books = sorted;
+        saveAndSync();
+        renderShelf();
+      }
+
+      /* ===================================================================
+         DRAWER OPEN / CLOSE
+         =================================================================== */
+      function openDrawer() {
+        renderDrawerControls();
+        els.backdrop.classList.add('open');
+        els.drawer.classList.add('open');
+        els.drawer.setAttribute('aria-hidden', 'false');
+        els.btnOpenMenu.setAttribute('aria-expanded', 'true');
+      }
+
+      function closeDrawer() {
+        els.drawer.classList.remove('open');
+        els.drawer.setAttribute('aria-hidden', 'true');
+        els.btnOpenMenu.setAttribute('aria-expanded', 'false');
+        if (!els.formModal.classList.contains('open') && !els.detailModal.classList.contains('open') && !els.importModal.classList.contains('open')) {
+          els.backdrop.classList.remove('open');
+        }
+      }
+
+      /* ===================================================================
+         JSON EXPORT / IMPORT
+         =================================================================== */
+      function exportBackupJson() {
+        const payload = {
+          app: 'usm-bibliothek',
+          exportedAt: new Date().toISOString(),
+          version: state.version,
+          title: state.title,
+          usmColor: state.usmColor,
+          viewMode: state.viewMode,
+          genres: state.genres,
+          books: state.books
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `usm-bibliothek-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Backup als JSON heruntergeladen.');
+      }
+
+      function openImportModal(parsed) {
+        pendingImportData = parsed;
+        const count = Array.isArray(parsed.books) ? parsed.books.length : 0;
+        els.importSummary.textContent = `Die Backup-Datei enthält ${count} ${count === 1 ? 'Buch' : 'Bücher'}. Möchtest du sie mit deinem aktuellen Regal zusammenführen oder das Regal vollständig ersetzen?`;
+        closeDrawer();
+        els.backdrop.classList.add('open');
+        els.importModal.classList.add('open');
+        els.importModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeImportModal() {
+        pendingImportData = null;
+        els.importModal.classList.remove('open');
+        els.importModal.setAttribute('aria-hidden', 'true');
+        els.backdrop.classList.remove('open');
+      }
+
+      function applyImport(mode) {
+        if (!pendingImportData || !Array.isArray(pendingImportData.books)) return;
+        const importedBooks = pendingImportData.books.filter((b) => b && b.title && b.author);
+
+        if (mode === 'replace') {
+          state.books = importedBooks.map((b, i) => ({ ...b, id: b.id || generateId(), order: i }));
+          if (pendingImportData.title) state.title = String(pendingImportData.title);
+          if (pendingImportData.usmColor) state.usmColor = pendingImportData.usmColor;
+          if (Array.isArray(pendingImportData.genres) && pendingImportData.genres.length) {
+            state.genres = [...new Set([...DEFAULT_GENRES, ...pendingImportData.genres])];
+          }
+          state.isDemo = false;
+          showToast(`${state.books.length} Bücher importiert.`);
+        } else {
+          const existingIds = new Set(state.books.map((b) => b.id));
+          let added = 0;
+          let nextOrder = state.books.reduce((m, b) => Math.max(m, b.order ?? 0), -1) + 1;
+          for (const b of importedBooks) {
+            if (b.id && existingIds.has(b.id)) continue;
+            state.books.push({ ...b, id: b.id || generateId(), order: nextOrder++ });
+            if (b.genre && !state.genres.includes(b.genre)) state.genres.push(b.genre);
+            added++;
+          }
+          state.isDemo = false;
+          showToast(`${added} neue ${added === 1 ? 'Buch' : 'Bücher'} hinzugefügt.`);
+        }
+
+        closeImportModal();
+        saveAndSync();
+        applyUsmColor(state.usmColor);
+        renderDrawerControls();
+        renderShelf();
+      }
+
+      function saveAndSync() {
+        persistState(state);
+      }
+
+      /* ===================================================================
+         EVENT WIRING
+         =================================================================== */
+      function bindEvents() {
+        // Header actions
+        els.btnAddBook.addEventListener('click', () => openAddBookModal());
+        els.btnOpenMenu.addEventListener('click', openDrawer);
+        els.btnCloseMenu.addEventListener('click', closeDrawer);
+
+        // Backdrop click closes top overlay
+        els.backdrop.addEventListener('click', () => {
+          if (els.importModal.classList.contains('open')) return closeImportModal();
+          if (els.formModal.classList.contains('open')) return closeFormModal();
+          if (els.detailModal.classList.contains('open')) return closeDetailModal();
+          if (els.drawer.classList.contains('open')) return closeDrawer();
+        });
+
+        // Escape key closes modals/drawer
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (els.importModal.classList.contains('open')) closeImportModal();
+            else if (els.formModal.classList.contains('open')) closeFormModal();
+            else if (els.detailModal.classList.contains('open')) closeDetailModal();
+            else if (els.drawer.classList.contains('open')) closeDrawer();
+          }
+        });
+
+        // Demo library clear
+        els.btnClearDemo.addEventListener('click', () => {
+          state.books = [];
+          state.isDemo = false;
+          saveAndSync();
+          renderShelf();
+          showToast('Beispiel-Bücher entfernt – dein Regal ist bereit.');
+        });
+
+        // Live search inside drawer
+        const updateSearch = (val) => {
+          searchQuery = val;
+          els.drawerSearch.value = val;
+          els.btnClearSearch.classList.toggle('visible', val.trim().length > 0);
+          renderShelf();
+        };
+        els.drawerSearch.addEventListener('input', (e) => updateSearch(e.target.value));
+        els.btnClearSearch.addEventListener('click', () => updateSearch(''));
+        els.btnClearSearchBanner.addEventListener('click', () => updateSearch(''));
+
+        // View mode switch
+        els.viewSwitcher.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.viewMode = btn.dataset.view;
+            saveAndSync();
+            renderDrawerControls();
+            renderShelf();
+          });
+        });
+
+        // Library name edit
+        els.inputLibraryName.addEventListener('input', (e) => {
+          state.title = e.target.value.trim() || 'Bibliothek';
+          els.libraryTitle.textContent = state.title;
+          document.title = state.title;
+          saveAndSync();
+        });
+
+        // Custom genre add
+        const addCustomGenre = () => {
+          const name = els.inputNewGenre.value.trim();
+          if (!name) return;
+          if (state.genres.some((g) => g.toLowerCase() === name.toLowerCase())) {
+            showToast('Dieses Genre gibt es bereits.');
+            return;
+          }
+          const sonstIdx = state.genres.indexOf('Sonstiges');
+          if (sonstIdx >= 0) state.genres.splice(sonstIdx, 0, name);
+          else state.genres.push(name);
+          els.inputNewGenre.value = '';
+          saveAndSync();
+          renderDrawerControls();
+          showToast(`Genre „${name}“ hinzugefügt.`);
+        };
+        els.btnAddGenre.addEventListener('click', addCustomGenre);
+        els.inputNewGenre.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addCustomGenre();
+          }
+        });
+
+        // JSON export & import
+        els.btnExportJson.addEventListener('click', exportBackupJson);
+        els.btnImportJson.addEventListener('click', () => els.fileImportJson.click());
+        els.fileImportJson.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!parsed || !Array.isArray(parsed.books)) throw new Error('Ungültige Struktur');
+              openImportModal(parsed);
+            } catch (_) {
+              showToast('Die JSON-Datei konnte nicht gelesen werden.');
+            }
+          };
+          reader.readAsText(file);
+        });
+        els.btnCloseImport.addEventListener('click', closeImportModal);
+        els.btnImportMerge.addEventListener('click', () => applyImport('merge'));
+        els.btnImportReplace.addEventListener('click', () => applyImport('replace'));
+
+        // Add/Edit Form Modal events
+        els.btnCloseForm.addEventListener('click', closeFormModal);
+        els.btnCancelForm.addEventListener('click', closeFormModal);
+        els.bookForm.addEventListener('submit', handleSaveBook);
+
+        els.inputLookup.addEventListener('input', (e) => {
+          clearTimeout(lookupDebounce);
+          const q = e.target.value;
+          lookupDebounce = setTimeout(() => performBookLookup(q, false), 340);
+        });
+        els.inputLookup.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            clearTimeout(lookupDebounce);
+            performBookLookup(els.inputLookup.value, false);
+          }
+        });
+
+        els.btnToggleScanner.addEventListener('click', startIsbnScanner);
+
+        els.dateTypeSwitcher.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setFormDateType(btn.dataset.dateType));
+        });
+
+        els.fieldTitle.addEventListener('input', updateFormCoverPreview);
+        els.fieldCoverUrl.addEventListener('input', updateFormCoverPreview);
+        els.btnRemoveCover.addEventListener('click', () => {
+          els.fieldCoverUrl.value = '';
+          updateFormCoverPreview();
+        });
+        els.btnUploadCover.addEventListener('click', () => els.fileUploadCover.click());
+        els.fileUploadCover.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!file) return;
+          try {
+            const dataUrl = await compressCoverFile(file);
+            els.fieldCoverUrl.value = dataUrl;
+            updateFormCoverPreview();
+            const extracted = await extractColorFromImage(dataUrl, els.fieldTitle.value);
+            setFormSpineColor(extracted);
+            showToast('Eigenes Cover übernommen.');
+          } catch (_) {
+            showToast('Bild konnte nicht geladen werden.');
+          }
+        });
+
+        // Detail Modal events
+        els.btnCloseDetail.addEventListener('click', () => closeDetailModal());
+        els.detailToggleCover.addEventListener('change', () => {
+          const book = state.books.find((b) => b.id === activeDetailBookId);
+          if (!book) return;
+          book.displayMode = els.detailToggleCover.checked ? 'cover' : 'spine';
+          saveAndSync();
+          renderShelf();
+        });
+        els.btnEditBook.addEventListener('click', () => {
+          const book = state.books.find((b) => b.id === activeDetailBookId);
+          if (book) openAddBookModal(book);
+        });
+        els.btnDeleteBook.addEventListener('click', () => {
+          const book = state.books.find((b) => b.id === activeDetailBookId);
+          if (!book) return;
+          state.books = state.books.filter((b) => b.id !== book.id);
+          if (state.books.length === 0) state.isDemo = false;
+          closeDetailModal();
+          saveAndSync();
+          renderShelf();
+          showToast(`„${book.title}“ aus dem Regal genommen.`);
+        });
+        els.btnMoveLeft.addEventListener('click', () => {
+          if (activeDetailBookId) nudgeBookOrder(activeDetailBookId, -1);
+        });
+        els.btnMoveRight.addEventListener('click', () => {
+          if (activeDetailBookId) nudgeBookOrder(activeDetailBookId, 1);
+        });
+
+        // Responsive re-render on breakpoint change
+        let lastCols = getCurrentCols();
+        window.addEventListener('resize', () => {
+          const nextCols = getCurrentCols();
+          if (nextCols !== lastCols) {
+            lastCols = nextCols;
+            renderShelf();
+          }
+        });
+      }
+
+      /* ===================================================================
+         BOOTSTRAP & PWA SERVICE WORKER
+         =================================================================== */
+      async function init() {
+        const saved = await loadPersistedState();
+        if (saved && Array.isArray(saved.books)) {
+          state = {
+            version: 1,
+            title: saved.title || 'Bibliothek',
+            usmColor: saved.usmColor || 'reinweiss',
+            viewMode: saved.viewMode || 'genre',
+            genres: Array.isArray(saved.genres) && saved.genres.length ? saved.genres : [...DEFAULT_GENRES],
+            books: saved.books,
+            isDemo: Boolean(saved.isDemo)
+          };
+        } else {
+          await persistState(state);
+        }
+
+        applyUsmColor(state.usmColor);
+        bindEvents();
+        renderDrawerControls();
+        renderShelf();
+
+        // Register Service Worker only on HTTP(S) origins (keeps local file:// 100% clean)
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
