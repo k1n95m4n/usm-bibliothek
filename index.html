@@ -2205,6 +2205,14 @@
       <!-- USM Haller Original Colors -->
       <div>
         <span class="drawer-section-label">USM-Haller-Farbe</span>
+        <div id="usm-color-target" class="segmented cols-2" role="tablist" aria-label="Regal für Farbauswahl" style="margin-bottom: 10px;">
+          <button class="seg-btn active" type="button" data-color-target="read" role="tab">
+            <span id="color-dot-read" style="display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid rgba(0,0,0,0.22);margin-right:6px;vertical-align:middle;"></span>Hauptregal
+          </button>
+          <button class="seg-btn" type="button" data-color-target="wishlist" role="tab">
+            <span id="color-dot-wishlist" style="display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid rgba(0,0,0,0.22);margin-right:6px;vertical-align:middle;"></span>Merkliste
+          </button>
+        </div>
         <div id="usm-color-swatches" class="usm-swatches"></div>
       </div>
 
@@ -2970,6 +2978,7 @@
         version: 1,
         title: 'Bibliothek',
         usmColor: 'reinweiss',
+        wishlistUsmColor: 'reinweiss',
         viewMode: 'genre', // 'genre' | 'chronological' | 'free'
         genres: [...DEFAULT_GENRES],
         books: createStarterBooks(),
@@ -2977,6 +2986,7 @@
       };
 
       let activeTab = 'read'; // 'read' | 'wishlist'
+      let activeColorTarget = 'read'; // 'read' | 'wishlist'
       let searchQuery = '';
       let activeDetailBookId = null;
       let activeFormStatus = 'read'; // 'read' | 'wishlist'
@@ -3024,6 +3034,9 @@
         btnClearSearch: $('btn-clear-search'),
         viewSwitcher: $('view-switcher'),
         viewHint: $('view-hint'),
+        usmColorTarget: $('usm-color-target'),
+        colorDotRead: $('color-dot-read'),
+        colorDotWishlist: $('color-dot-wishlist'),
         usmColorSwatches: $('usm-color-swatches'),
         inputLibraryName: $('input-library-name'),
         drawerGenreChips: $('drawer-genre-chips'),
@@ -3288,8 +3301,18 @@
       /* ===================================================================
          APPLY USM HALLER COLOR THEME
          =================================================================== */
+      function getUsmColorObj(colorId) {
+        return USM_COLORS.find((x) => x.id === colorId) || USM_COLORS[0];
+      }
+
+      function getCurrentShelfUsmColor() {
+        const hasFilter = searchQuery.trim().length > 0;
+        const isSideboard = activeTab === 'wishlist' && !hasFilter;
+        return isSideboard ? (state.wishlistUsmColor || state.usmColor) : state.usmColor;
+      }
+
       function applyUsmColor(colorId) {
-        const c = USM_COLORS.find((x) => x.id === colorId) || USM_COLORS[0];
+        const c = getUsmColorObj(colorId);
         const root = document.documentElement.style;
         root.setProperty('--usm-panel', c.panel);
         root.setProperty('--usm-panel-deep', c.panelDeep);
@@ -3302,10 +3325,6 @@
         root.setProperty('--usm-label-count', c.labelCount);
         root.setProperty('--usm-empty-icon', c.emptyIcon);
         root.setProperty('--usm-seam', c.seam);
-
-        document.querySelectorAll('.usm-swatch-btn').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.color === c.id);
-        });
       }
 
       /* ===================================================================
@@ -3640,6 +3659,7 @@
 
         els.roomWrapper.classList.toggle('is-sideboard', isSideboard);
         els.usmUnit.style.setProperty('--cols', String(cols));
+        applyUsmColor(getCurrentShelfUsmColor());
 
         const filtered = getFilteredBooks();
         const bays = buildCompartments(filtered, cols, isSideboard);
@@ -3795,6 +3815,18 @@
         });
         els.viewHint.textContent = hints[state.viewMode] || '';
 
+        // USM color target switcher + live preview dots
+        const readColorObj = getUsmColorObj(state.usmColor);
+        const wishColorObj = getUsmColorObj(state.wishlistUsmColor || state.usmColor);
+        if (els.colorDotRead) els.colorDotRead.style.background = readColorObj.swatch;
+        if (els.colorDotWishlist) els.colorDotWishlist.style.background = wishColorObj.swatch;
+
+        els.usmColorTarget.querySelectorAll('.seg-btn').forEach((btn) => {
+          const active = btn.dataset.colorTarget === activeColorTarget;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+
         // USM color swatches
         if (!els.usmColorSwatches.childElementCount) {
           for (const c of USM_COLORS) {
@@ -3807,14 +3839,25 @@
               <span class="usm-swatch-name">${escapeHtml(c.name)}</span>
             `;
             btn.addEventListener('click', () => {
-              state.usmColor = c.id;
-              applyUsmColor(c.id);
+              if (activeColorTarget === 'wishlist') {
+                state.wishlistUsmColor = c.id;
+              } else {
+                state.usmColor = c.id;
+              }
+              applyUsmColor(getCurrentShelfUsmColor());
+              renderDrawerControls();
               saveAndSync();
             });
             els.usmColorSwatches.appendChild(btn);
           }
         }
-        applyUsmColor(state.usmColor);
+
+        const selectedTargetColor = activeColorTarget === 'wishlist'
+          ? (state.wishlistUsmColor || state.usmColor)
+          : state.usmColor;
+        els.usmColorSwatches.querySelectorAll('.usm-swatch-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.color === selectedTargetColor);
+        });
 
         // Genre chips
         els.drawerGenreChips.innerHTML = '';
@@ -4811,6 +4854,7 @@
          DRAWER OPEN / CLOSE
          =================================================================== */
       function openDrawer() {
+        activeColorTarget = activeTab === 'wishlist' ? 'wishlist' : 'read';
         renderDrawerControls();
         els.backdrop.classList.add('open');
         els.drawer.classList.add('open');
@@ -4837,6 +4881,7 @@
           version: state.version,
           title: state.title,
           usmColor: state.usmColor,
+          wishlistUsmColor: state.wishlistUsmColor || state.usmColor,
           viewMode: state.viewMode,
           genres: state.genres,
           books: state.books
@@ -4880,6 +4925,11 @@
           state.books = importedBooks.map((b, i) => ({ ...b, id: b.id || generateId(), order: i }));
           if (pendingImportData.title) state.title = String(pendingImportData.title);
           if (pendingImportData.usmColor) state.usmColor = pendingImportData.usmColor;
+          if (pendingImportData.wishlistUsmColor) {
+            state.wishlistUsmColor = pendingImportData.wishlistUsmColor;
+          } else if (pendingImportData.usmColor) {
+            state.wishlistUsmColor = pendingImportData.usmColor;
+          }
           if (Array.isArray(pendingImportData.genres) && pendingImportData.genres.length) {
             state.genres = [...new Set([...DEFAULT_GENRES, ...pendingImportData.genres])];
           }
@@ -4901,7 +4951,7 @@
 
         closeImportModal();
         saveAndSync();
-        applyUsmColor(state.usmColor);
+        applyUsmColor(getCurrentShelfUsmColor());
         renderDrawerControls();
         renderShelf();
       }
@@ -4978,6 +5028,14 @@
             saveAndSync();
             renderDrawerControls();
             renderShelf();
+          });
+        });
+
+        // Color target switch (Hauptregal / Merkliste)
+        els.usmColorTarget.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeColorTarget = btn.dataset.colorTarget === 'wishlist' ? 'wishlist' : 'read';
+            renderDrawerControls();
           });
         });
 
@@ -5140,6 +5198,7 @@
             version: 1,
             title: saved.title || 'Bibliothek',
             usmColor: saved.usmColor || 'reinweiss',
+            wishlistUsmColor: saved.wishlistUsmColor || saved.usmColor || 'reinweiss',
             viewMode: saved.viewMode || 'genre',
             genres: Array.isArray(saved.genres) && saved.genres.length ? saved.genres : [...DEFAULT_GENRES],
             books: saved.books.map((b) => ({ ...b, status: b.status === 'wishlist' ? 'wishlist' : 'read' })),
@@ -5149,7 +5208,7 @@
           await persistState(state);
         }
 
-        applyUsmColor(state.usmColor);
+        applyUsmColor(getCurrentShelfUsmColor());
         bindEvents();
         renderDrawerControls();
         renderShelf();
