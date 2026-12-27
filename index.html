@@ -118,6 +118,13 @@
       gap: 16px;
     }
 
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      min-width: 0;
+    }
+
     .header-title {
       margin: 0;
       font-size: 18px;
@@ -126,12 +133,76 @@
       color: var(--ink);
       line-height: 1.2;
       user-select: none;
+      white-space: nowrap;
+    }
+
+    .shelf-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      padding-left: 20px;
+      border-left: 1px solid rgba(26, 27, 29, 0.1);
+    }
+
+    .shelf-tab {
+      position: relative;
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 6px 0;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      transition: color 160ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .shelf-tab:hover {
+      color: var(--ink);
+    }
+
+    .shelf-tab.active {
+      color: var(--ink);
+    }
+
+    .shelf-tab::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 1.5px;
+      background: var(--ink);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 200ms var(--ease-out);
+    }
+
+    .shelf-tab.active::after {
+      transform: scaleX(1);
+    }
+
+    .tab-count {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--ink-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shelf-tab.active .tab-count {
+      color: var(--ink-muted);
     }
 
     .header-actions {
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-shrink: 0;
     }
 
     .btn-primary-min {
@@ -274,6 +345,18 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      transition: max-width 280ms var(--ease-out);
+    }
+
+    .room-wrapper.is-sideboard {
+      max-width: 780px;
+    }
+
+    .btn-mark-read {
+      width: 100%;
+      justify-content: center;
+      height: 40px;
+      margin-top: 6px;
     }
 
     .usm-unit-outer {
@@ -1907,7 +1990,31 @@
       }
 
       .header-inner {
-        padding: 13px 16px;
+        padding: 12px 16px 10px;
+        flex-wrap: wrap;
+        row-gap: 8px;
+      }
+
+      .header-brand {
+        display: contents;
+      }
+
+      .header-title {
+        order: 1;
+      }
+
+      .header-actions {
+        order: 2;
+      }
+
+      .shelf-tabs {
+        order: 3;
+        width: 100%;
+        padding-left: 0;
+        padding-top: 6px;
+        border-left: none;
+        border-top: 1px solid rgba(26, 27, 29, 0.06);
+        gap: 22px;
       }
 
       .context-strip-wrap {
@@ -1994,7 +2101,19 @@
   <!-- ULTRA-MINIMALIST HEADER -->
   <header class="app-header">
     <div class="header-inner">
-      <h1 id="library-title" class="header-title">Bibliothek</h1>
+      <div class="header-brand">
+        <h1 id="library-title" class="header-title">Bibliothek</h1>
+        <nav id="shelf-tabs" class="shelf-tabs" role="tablist" aria-label="Regal-Bereiche">
+          <button class="shelf-tab active" type="button" role="tab" data-tab="read" aria-selected="true">
+            <span>Gelesen</span>
+            <span id="tab-count-read" class="tab-count">0</span>
+          </button>
+          <button class="shelf-tab" type="button" role="tab" data-tab="wishlist" aria-selected="false">
+            <span>Merkliste</span>
+            <span id="tab-count-wishlist" class="tab-count">0</span>
+          </button>
+        </nav>
+      </div>
       <div class="header-actions">
         <button id="btn-add-book" class="btn-primary-min" type="button" aria-label="Neues Buch hinzufügen">
           <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
@@ -2026,7 +2145,7 @@
 
   <!-- MAIN USM HALLER SHELF STAGE -->
   <main class="stage" aria-label="USM Haller Bücherregal">
-    <div class="room-wrapper">
+    <div id="room-wrapper" class="room-wrapper">
       <div class="usm-unit-outer">
         <section id="usm-unit" class="usm-unit" aria-live="polite">
           <div id="usm-grid" class="usm-grid"></div>
@@ -2173,6 +2292,15 @@
           <input id="field-id" type="hidden" />
           <input id="field-isbn" type="hidden" />
 
+          <!-- Status Switcher (Gelesen / Noch lesen) -->
+          <div class="form-field full">
+            <span class="field-label">Bereich</span>
+            <div id="status-switcher" class="segmented cols-2" role="tablist" aria-label="Buch-Status">
+              <button class="seg-btn active" type="button" data-status="read" role="tab">Gelesen</button>
+              <button class="seg-btn" type="button" data-status="wishlist" role="tab">Noch lesen</button>
+            </div>
+          </div>
+
           <div class="form-field full">
             <label class="field-label" for="field-title">Titel *</label>
             <input id="field-title" class="input-field" type="text" required placeholder="z. B. Die unsichtbaren Städte" />
@@ -2189,7 +2317,7 @@
           </div>
 
           <!-- Flexible Reading Date -->
-          <div class="form-field full">
+          <div id="read-date-field" class="form-field full">
             <span class="field-label">Wann gelesen</span>
             <div id="date-type-switcher" class="segmented cols-4">
               <button class="seg-btn" type="button" data-date-type="month">Monat &amp; Jahr</button>
@@ -2277,7 +2405,7 @@
 
             <div class="detail-meta-list">
               <div class="detail-meta-item">
-                <span class="detail-meta-key">Gelesen</span>
+                <span id="detail-date-key" class="detail-meta-key">Gelesen</span>
                 <span id="detail-read-date" class="detail-meta-val"></span>
               </div>
               <div id="detail-pages-wrap" class="detail-meta-item">
@@ -2287,6 +2415,13 @@
             </div>
 
             <div id="detail-note" class="detail-note-box" style="display: none;"></div>
+
+            <button id="btn-mark-read" class="btn-primary-min btn-mark-read" type="button" style="display: none;">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8.5L6.4 11.8L13 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/>
+              </svg>
+              <span>Als gelesen übernehmen</span>
+            </button>
 
             <div class="detail-display-toggle">
               <label class="toggle-row" for="detail-toggle-cover">
@@ -2729,6 +2864,42 @@
             displayMode: 'cover',
             note: '',
             order: 10
+          },
+          {
+            id: 'demo-kehlmann',
+            status: 'wishlist',
+            title: 'Die Vermessung der Welt',
+            author: 'Daniel Kehlmann',
+            genre: 'Literatur & Romane',
+            readDateType: 'unknown',
+            readYear: null,
+            readMonth: null,
+            readDay: null,
+            pages: 304,
+            isbn: '9783499241000',
+            coverUrl: 'https://portal.dnb.de/opac/mvb/cover?isbn=9783499241000',
+            spineColor: '#294866',
+            displayMode: 'cover',
+            note: '',
+            order: 11
+          },
+          {
+            id: 'demo-zauberberg',
+            status: 'wishlist',
+            title: 'Der Zauberberg',
+            author: 'Thomas Mann',
+            genre: 'Klassiker',
+            readDateType: 'unknown',
+            readYear: null,
+            readMonth: null,
+            readDay: null,
+            pages: 1008,
+            isbn: '9783596294336',
+            coverUrl: 'https://portal.dnb.de/opac/mvb/cover?isbn=9783596294336',
+            spineColor: '#5B3A42',
+            displayMode: 'spine',
+            note: '',
+            order: 12
           }
         ];
       }
@@ -2805,8 +2976,10 @@
         isDemo: true
       };
 
+      let activeTab = 'read'; // 'read' | 'wishlist'
       let searchQuery = '';
       let activeDetailBookId = null;
+      let activeFormStatus = 'read'; // 'read' | 'wishlist'
       let activeFormDateType = 'month';
       let activeFormSpineColor = EDITORIAL_SPINE_COLORS[0];
       let pendingImportData = null;
@@ -2826,6 +2999,10 @@
 
       const els = {
         libraryTitle: $('library-title'),
+        shelfTabs: $('shelf-tabs'),
+        tabCountRead: $('tab-count-read'),
+        tabCountWishlist: $('tab-count-wishlist'),
+        roomWrapper: $('room-wrapper'),
         btnAddBook: $('btn-add-book'),
         btnOpenMenu: $('btn-open-menu'),
         demoBanner: $('demo-banner'),
@@ -2872,6 +3049,8 @@
         lookupStatus: $('lookup-status'),
         lookupResults: $('lookup-results'),
         bookForm: $('book-form'),
+        statusSwitcher: $('status-switcher'),
+        readDateField: $('read-date-field'),
         fieldId: $('field-id'),
         fieldIsbn: $('field-isbn'),
         fieldTitle: $('field-title'),
@@ -2899,10 +3078,12 @@
         detailCoverFrame: $('detail-cover-frame'),
         detailBookTitle: $('detail-book-title'),
         detailBookAuthor: $('detail-book-author'),
+        detailDateKey: $('detail-date-key'),
         detailReadDate: $('detail-read-date'),
         detailPagesWrap: $('detail-pages-wrap'),
         detailPagesVal: $('detail-pages-val'),
         detailNote: $('detail-note'),
+        btnMarkRead: $('btn-mark-read'),
         detailToggleCover: $('detail-toggle-cover'),
         detailReorderRow: $('detail-reorder-row'),
         btnMoveLeft: $('btn-move-left'),
@@ -3130,14 +3311,24 @@
       /* ===================================================================
          GROUPING & CHUNKING BOOKS INTO USM HALLER COMPARTMENTS
          =================================================================== */
+      function getBookStatus(book) {
+        return book && book.status === 'wishlist' ? 'wishlist' : 'read';
+      }
+
+      function matchesSearch(book, q) {
+        if (!q) return true;
+        const statusWord = getBookStatus(book) === 'wishlist' ? 'merkliste noch lesen' : 'gelesen';
+        const hay = [book.title, book.author, book.genre, formatReadDate(book), statusWord, book.note || ''].join(' ').toLowerCase();
+        return hay.includes(q);
+      }
+
       function getFilteredBooks() {
         const q = searchQuery.trim().toLowerCase();
-        const sorted = [...state.books];
-        if (!q) return sorted;
-        return sorted.filter((b) => {
-          const hay = [b.title, b.author, b.genre, formatReadDate(b), b.note || ''].join(' ').toLowerCase();
-          return hay.includes(q);
-        });
+        if (q) {
+          // Global search finds both read and wishlist books
+          return state.books.filter((b) => matchesSearch(b, q));
+        }
+        return state.books.filter((b) => getBookStatus(b) === activeTab);
       }
 
       function estimateBookPxWidth(book, isMobile) {
@@ -3145,8 +3336,8 @@
         return getBookSpineDimensions(book, isMobile).width + 3;
       }
 
-      function splitBooksIntoBays(label, books, isMobile) {
-        const maxPx = isMobile ? 310 : 475;
+      function splitBooksIntoBays(label, books, isMobile, customMaxPx = null) {
+        const maxPx = customMaxPx || (isMobile ? 310 : 475);
         const chunks = [];
         let current = [];
         let acc = 0;
@@ -3171,33 +3362,16 @@
         }));
       }
 
-      function buildCompartments(filteredBooks, cols) {
-        const isMobile = cols === 1;
+      function buildReadBays(readBooks, isMobile) {
         const bays = [];
-
-        if (filteredBooks.length === 0) {
-          // Show a refined minimal empty USM Haller unit (2 bays desktop / 1 bay mobile)
-          const emptyCount = cols === 2 ? 2 : 1;
-          for (let i = 0; i < emptyCount; i++) {
-            bays.push({
-              label: i === 0 ? (searchQuery ? 'Keine Treffer' : 'Dein Regal') : '',
-              totalCount: 0,
-              books: [],
-              soleEmpty: i === 0
-            });
-          }
-          return bays;
-        }
-
         if (state.viewMode === 'genre') {
           const byGenre = new Map();
-          for (const b of filteredBooks) {
+          for (const b of readBooks) {
             const g = b.genre || 'Sonstiges';
             if (!byGenre.has(g)) byGenre.set(g, []);
             byGenre.get(g).push(b);
           }
 
-          // Preserve curated genre order first, then any custom/extra genres
           const orderedGenres = [
             ...state.genres.filter((g) => byGenre.has(g)),
             ...[...byGenre.keys()].filter((g) => !state.genres.includes(g))
@@ -3209,7 +3383,7 @@
           }
         } else if (state.viewMode === 'chronological') {
           const byYear = new Map();
-          for (const b of filteredBooks) {
+          for (const b of readBooks) {
             const key = b.readDateType === 'unknown' || !b.readYear ? 'Früher gelesen' : String(b.readYear);
             if (!byYear.has(key)) byYear.set(key, []);
             byYear.get(key).push(b);
@@ -3226,8 +3400,7 @@
             bays.push(...splitBooksIntoBays(yk, groupBooks, isMobile));
           }
         } else {
-          // Free curated shelf view: flows seamlessly across USM modules in user's exact order
-          const ordered = [...filteredBooks].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+          const ordered = [...readBooks].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
           const chunks = splitBooksIntoBays('', ordered, isMobile);
           chunks.forEach((chunk, idx) => {
             bays.push({
@@ -3237,8 +3410,48 @@
             });
           });
         }
+        return bays;
+      }
 
-        // Pad to complete USM Haller architectural rectangle (multiples of cols, minimum 2 bays on desktop)
+      function buildCompartments(filteredBooks, cols, isSideboard) {
+        const isMobile = getCurrentCols() === 1;
+        const hasSearch = searchQuery.trim().length > 0;
+        const bays = [];
+
+        if (filteredBooks.length === 0) {
+          const emptyCount = cols === 2 ? 2 : 1;
+          for (let i = 0; i < emptyCount; i++) {
+            bays.push({
+              label: i === 0 ? (hasSearch ? 'Keine Treffer' : (isSideboard ? 'Merkliste · Noch lesen' : 'Dein Regal')) : '',
+              totalCount: 0,
+              books: [],
+              soleEmpty: i === 0
+            });
+          }
+          return bays;
+        }
+
+        if (hasSearch) {
+          // Global search: read matches in their compartments + wishlist matches in a dedicated Merkliste compartment
+          const readMatches = filteredBooks.filter((b) => getBookStatus(b) === 'read');
+          const wishMatches = filteredBooks.filter((b) => getBookStatus(b) === 'wishlist');
+          if (readMatches.length) {
+            bays.push(...buildReadBays(readMatches, isMobile));
+          }
+          if (wishMatches.length) {
+            const orderedWish = [...wishMatches].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            bays.push(...splitBooksIntoBays('Merkliste · Noch lesen', orderedWish, isMobile));
+          }
+        } else if (isSideboard) {
+          // Compact USM-Beistell-Modul for Merkliste
+          const ordered = [...filteredBooks].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+          const sideboardCapacity = isMobile ? 310 : 680;
+          bays.push(...splitBooksIntoBays('Merkliste · Noch lesen', ordered, isMobile, sideboardCapacity));
+        } else {
+          bays.push(...buildReadBays(filteredBooks, isMobile));
+        }
+
+        // Pad to complete USM Haller architectural rectangle
         const minBays = cols === 2 ? 2 : 1;
         while (bays.length < minBays || bays.length % cols !== 0) {
           bays.push({ label: '', totalCount: 0, books: [], soleEmpty: false });
@@ -3258,7 +3471,9 @@
         div.style.backgroundColor = bg;
         div.style.color = ink;
 
-        const yearText = book.readYear && book.readDateType !== 'unknown' ? String(book.readYear) : '';
+        const footerText = getBookStatus(book) === 'wishlist'
+          ? 'Merkliste'
+          : (book.readYear && book.readDateType !== 'unknown' ? String(book.readYear) : '');
         div.innerHTML = `
           <div>
             <div class="typo-cover-author">${escapeHtml(book.author || '')}</div>
@@ -3266,7 +3481,7 @@
             <div class="typo-cover-rule"></div>
           </div>
           <div class="typo-cover-footer">
-            <span>${escapeHtml(yearText)}</span>
+            <span>${escapeHtml(footerText)}</span>
             <span class="typo-cover-mark" aria-hidden="true"></span>
           </div>
         `;
@@ -3292,7 +3507,8 @@
         el.dataset.bookId = book.id;
         el.setAttribute('aria-label', `${book.title} von ${book.author}`);
 
-        if (state.viewMode === 'free' && !searchQuery) {
+        const allowDrag = !searchQuery && (state.viewMode === 'free' || activeTab === 'wishlist');
+        if (allowDrag) {
           el.draggable = true;
           el.addEventListener('dragstart', (e) => {
             draggedBookId = book.id;
@@ -3399,7 +3615,8 @@
         if (window.matchMedia('(hover: none)').matches) return;
         const rect = targetEl.getBoundingClientRect();
         els.tooltipTitle.textContent = book.title;
-        els.tooltipMeta.textContent = `${book.author} · ${formatReadDate(book)}`;
+        const metaRight = getBookStatus(book) === 'wishlist' ? 'Merkliste' : formatReadDate(book);
+        els.tooltipMeta.textContent = `${book.author} · ${metaRight}`;
         els.tooltip.style.left = `${Math.max(120, Math.min(window.innerWidth - 120, rect.left + rect.width / 2))}px`;
         els.tooltip.style.top = `${Math.max(58, rect.top)}px`;
         els.tooltip.classList.add('visible');
@@ -3415,27 +3632,47 @@
          RENDER COMPLETE USM HALLER SHELF + CHROME TUBES, BALLS & FEET
          =================================================================== */
       function renderShelf() {
-        const cols = getCurrentCols();
-        const isMobile = cols === 1;
+        const hasFilter = searchQuery.trim().length > 0;
+        const isSideboard = activeTab === 'wishlist' && !hasFilter;
+        const baseCols = getCurrentCols();
+        const cols = isSideboard ? 1 : baseCols;
+        const isMobile = baseCols === 1;
+
+        els.roomWrapper.classList.toggle('is-sideboard', isSideboard);
+        els.usmUnit.style.setProperty('--cols', String(cols));
+
         const filtered = getFilteredBooks();
-        const bays = buildCompartments(filtered, cols);
+        const bays = buildCompartments(filtered, cols, isSideboard);
         const rows = Math.ceil(bays.length / cols);
 
-        // Update header & context banners
+        // Update header, tabs & counts
         els.libraryTitle.textContent = state.title || 'Bibliothek';
         document.title = state.title || 'Bibliothek';
         els.inputLibraryName.value = state.title || 'Bibliothek';
 
-        const total = state.books.length;
-        els.drawerBookCount.textContent = total === 1 ? '1 Buch' : `${total} Bücher`;
+        const readCount = state.books.filter((b) => getBookStatus(b) === 'read').length;
+        const wishCount = state.books.filter((b) => getBookStatus(b) === 'wishlist').length;
+        els.tabCountRead.textContent = String(readCount);
+        els.tabCountWishlist.textContent = String(wishCount);
 
-        els.demoBanner.classList.toggle('hidden', !state.isDemo || total === 0);
+        els.shelfTabs.querySelectorAll('.shelf-tab').forEach((btn) => {
+          const isActive = btn.dataset.tab === activeTab;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', String(isActive));
+        });
 
-        const hasFilter = searchQuery.trim().length > 0;
+        const readLabel = readCount === 1 ? '1 gelesen' : `${readCount} gelesen`;
+        els.drawerBookCount.textContent = wishCount > 0 ? `${readLabel} · ${wishCount} Merkliste` : readLabel;
+
+        els.demoBanner.classList.toggle('hidden', !state.isDemo || state.books.length === 0);
+
         els.btnOpenMenu.classList.toggle('has-filter', hasFilter);
         els.searchBanner.classList.toggle('hidden', !hasFilter);
         if (hasFilter) {
-          els.searchBannerText.textContent = `Suche „${searchQuery.trim()}“ · ${filtered.length} ${filtered.length === 1 ? 'Treffer' : 'Treffer'}`;
+          const rMatch = filtered.filter((b) => getBookStatus(b) === 'read').length;
+          const wMatch = filtered.filter((b) => getBookStatus(b) === 'wishlist').length;
+          const breakdown = wMatch > 0 ? ` (${rMatch} gelesen · ${wMatch} Merkliste)` : '';
+          els.searchBannerText.textContent = `Suche „${searchQuery.trim()}“ · ${filtered.length} Treffer${breakdown}`;
         }
 
         // Render bays
@@ -3462,13 +3699,16 @@
           if (isEmpty) {
             const emptyAction = document.createElement('div');
             emptyAction.className = 'usm-empty-plus';
+            const emptyMsg = hasFilter
+              ? 'Keine passenden Bücher gefunden'
+              : (isSideboard ? 'Buch auf die Merkliste setzen' : 'Erstes Buch ins Regal stellen');
             emptyAction.innerHTML = bay.soleEmpty
-              ? `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 4V18M4 11H18" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg><span>${hasFilter ? 'Keine passenden Bücher gefunden' : 'Erstes Buch ins Regal stellen'}</span>`
+              ? `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 4V18M4 11H18" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg><span>${emptyMsg}</span>`
               : `<svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg>`;
             bayEl.appendChild(emptyAction);
             if (!hasFilter) {
               bayEl.tabIndex = 0;
-              bayEl.setAttribute('aria-label', 'Buch hinzufügen');
+              bayEl.setAttribute('aria-label', isSideboard ? 'Buch zur Merkliste hinzufügen' : 'Buch hinzufügen');
               bayEl.addEventListener('click', () => openAddBookModal());
             }
           } else {
@@ -4238,6 +4478,19 @@
         updateFormCoverPreview();
       }
 
+      function setFormStatus(status) {
+        activeFormStatus = status === 'wishlist' ? 'wishlist' : 'read';
+        els.statusSwitcher.querySelectorAll('.seg-btn').forEach((btn) => {
+          const active = btn.dataset.status === activeFormStatus;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+        els.readDateField.style.display = activeFormStatus === 'wishlist' ? 'none' : 'flex';
+        if (!els.fieldId.value) {
+          els.btnSaveBook.textContent = activeFormStatus === 'wishlist' ? 'Auf die Merkliste' : 'Ins Regal stellen';
+        }
+      }
+
       function setFormDateType(type) {
         activeFormDateType = type;
         els.dateTypeSwitcher.querySelectorAll('.seg-btn').forEach((btn) => {
@@ -4299,6 +4552,7 @@
           els.fieldNote.value = editBook.note || '';
           els.noteDisclosure.open = Boolean(editBook.note && editBook.note.trim());
 
+          setFormStatus(getBookStatus(editBook));
           setFormDateType(editBook.readDateType || 'month');
           els.fieldReadYear.value = editBook.readYear || now.getFullYear();
           els.fieldReadMonth.value = String(editBook.readMonth || (now.getMonth() + 1));
@@ -4311,7 +4565,6 @@
           setFormSpineColor(editBook.spineColor || pickDeterministicSpineColor(editBook.title));
         } else {
           els.formModalTitle.textContent = 'Buch hinzufügen';
-          els.btnSaveBook.textContent = 'Ins Regal stellen';
           els.lookupSection.style.display = 'block';
 
           els.fieldId.value = '';
@@ -4325,6 +4578,7 @@
           els.fieldNote.value = '';
           els.noteDisclosure.open = false;
 
+          setFormStatus(activeTab === 'wishlist' ? 'wishlist' : 'read');
           setFormDateType('month');
           els.fieldReadYear.value = String(now.getFullYear());
           els.fieldReadMonth.value = String(now.getMonth() + 1);
@@ -4361,10 +4615,13 @@
           return;
         }
 
+        let readDateType = activeFormDateType;
         let readYear = null;
         let readMonth = null;
         let readDay = null;
-        if (activeFormDateType === 'year') {
+        if (activeFormStatus === 'wishlist') {
+          readDateType = 'unknown';
+        } else if (activeFormDateType === 'year') {
           readYear = parseInt(els.fieldReadYear.value, 10) || new Date().getFullYear();
         } else if (activeFormDateType === 'month') {
           readYear = parseInt(els.fieldReadYear.value, 10) || new Date().getFullYear();
@@ -4380,10 +4637,11 @@
         const pagesVal = parseInt(els.fieldPages.value, 10);
         const bookPayload = {
           id: existingId || generateId(),
+          status: activeFormStatus,
           title,
           author,
           genre: els.fieldGenre.value || 'Sonstiges',
-          readDateType: activeFormDateType,
+          readDateType,
           readYear,
           readMonth,
           readDay,
@@ -4406,7 +4664,13 @@
           const maxOrder = state.books.reduce((m, b) => Math.max(m, b.order ?? 0), -1);
           bookPayload.order = maxOrder + 1;
           state.books.push(bookPayload);
-          showToast(`„${title}“ ins Regal gestellt.`);
+          if (activeFormStatus === 'wishlist') {
+            activeTab = 'wishlist';
+            showToast(`„${title}“ auf die Merkliste gesetzt.`);
+          } else {
+            activeTab = 'read';
+            showToast(`„${title}“ ins Regal gestellt.`);
+          }
         }
 
         closeFormModal();
@@ -4421,11 +4685,25 @@
         const book = state.books.find((b) => b.id === bookId);
         if (!book) return;
         activeDetailBookId = bookId;
+        const isWishlist = getBookStatus(book) === 'wishlist';
 
-        els.detailHeaderGenre.textContent = book.genre || 'Sonstiges';
+        els.detailHeaderGenre.textContent = isWishlist
+          ? `Merkliste · ${book.genre || 'Sonstiges'}`
+          : (book.genre || 'Sonstiges');
         els.detailBookTitle.textContent = book.title;
         els.detailBookAuthor.textContent = book.author;
-        els.detailReadDate.textContent = formatReadDate(book);
+
+        if (isWishlist) {
+          els.detailDateKey.textContent = 'Status';
+          els.detailReadDate.textContent = 'Noch lesen';
+          els.btnMarkRead.style.display = 'inline-flex';
+          els.btnDeleteBook.textContent = 'Von Merkliste entfernen';
+        } else {
+          els.detailDateKey.textContent = 'Gelesen';
+          els.detailReadDate.textContent = formatReadDate(book);
+          els.btnMarkRead.style.display = 'none';
+          els.btnDeleteBook.textContent = 'Aus Regal nehmen';
+        }
 
         if (book.pages) {
           els.detailPagesWrap.style.display = 'flex';
@@ -4442,7 +4720,7 @@
         }
 
         els.detailToggleCover.checked = book.displayMode === 'cover';
-        els.detailReorderRow.style.display = state.viewMode === 'free' ? 'flex' : 'none';
+        els.detailReorderRow.style.display = (state.viewMode === 'free' || isWishlist) ? 'flex' : 'none';
 
         // Cover visual
         els.detailCoverFrame.innerHTML = '';
@@ -4461,6 +4739,22 @@
         els.backdrop.classList.add('open');
         els.detailModal.classList.add('open');
         els.detailModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function markActiveBookAsRead() {
+        const book = state.books.find((b) => b.id === activeDetailBookId);
+        if (!book) return;
+        const now = new Date();
+        book.status = 'read';
+        book.readDateType = 'exact';
+        book.readYear = now.getFullYear();
+        book.readMonth = now.getMonth() + 1;
+        book.readDay = now.getDate();
+
+        closeDetailModal();
+        saveAndSync();
+        renderShelf();
+        showToast(`„${book.title}“ als gelesen unter „${book.genre || 'Sonstiges'}“ übernommen.`);
       }
 
       function closeDetailModal(clearBackdrop = true) {
@@ -4497,14 +4791,18 @@
 
       function nudgeBookOrder(bookId, delta) {
         normalizeOrders();
-        const sorted = [...state.books].sort((a, b) => a.order - b.order);
-        const idx = sorted.findIndex((b) => b.id === bookId);
+        const book = state.books.find((b) => b.id === bookId);
+        if (!book) return;
+        const status = getBookStatus(book);
+        const peers = state.books
+          .filter((b) => getBookStatus(b) === status)
+          .sort((a, b) => a.order - b.order);
+        const idx = peers.findIndex((b) => b.id === bookId);
         const target = idx + delta;
-        if (idx < 0 || target < 0 || target >= sorted.length) return;
-        const [moved] = sorted.splice(idx, 1);
-        sorted.splice(target, 0, moved);
-        sorted.forEach((b, i) => { b.order = i; });
-        state.books = sorted;
+        if (idx < 0 || target < 0 || target >= peers.length) return;
+        const tmp = peers[idx].order;
+        peers[idx].order = peers[target].order;
+        peers[target].order = tmp;
         saveAndSync();
         renderShelf();
       }
@@ -4574,7 +4872,9 @@
 
       function applyImport(mode) {
         if (!pendingImportData || !Array.isArray(pendingImportData.books)) return;
-        const importedBooks = pendingImportData.books.filter((b) => b && b.title && b.author);
+        const importedBooks = pendingImportData.books
+          .filter((b) => b && b.title && b.author)
+          .map((b) => ({ ...b, status: b.status === 'wishlist' ? 'wishlist' : 'read' }));
 
         if (mode === 'replace') {
           state.books = importedBooks.map((b, i) => ({ ...b, id: b.id || generateId(), order: i }));
@@ -4614,10 +4914,24 @@
          EVENT WIRING
          =================================================================== */
       function bindEvents() {
-        // Header actions
+        // Header actions & Shelf Tabs (Gelesen / Merkliste)
         els.btnAddBook.addEventListener('click', () => openAddBookModal());
         els.btnOpenMenu.addEventListener('click', openDrawer);
         els.btnCloseMenu.addEventListener('click', closeDrawer);
+        els.shelfTabs.querySelectorAll('.shelf-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const nextTab = btn.dataset.tab === 'wishlist' ? 'wishlist' : 'read';
+            if (activeTab !== nextTab || searchQuery) {
+              activeTab = nextTab;
+              if (searchQuery) {
+                searchQuery = '';
+                els.drawerSearch.value = '';
+                els.btnClearSearch.classList.remove('visible');
+              }
+              renderShelf();
+            }
+          });
+        });
 
         // Backdrop click closes top overlay
         els.backdrop.addEventListener('click', () => {
@@ -4727,6 +5041,10 @@
         els.btnCancelForm.addEventListener('click', closeFormModal);
         els.bookForm.addEventListener('submit', handleSaveBook);
 
+        els.statusSwitcher.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setFormStatus(btn.dataset.status));
+        });
+
         els.inputLookup.addEventListener('input', (e) => {
           clearTimeout(lookupDebounce);
           const q = e.target.value;
@@ -4771,6 +5089,7 @@
 
         // Detail Modal events
         els.btnCloseDetail.addEventListener('click', () => closeDetailModal());
+        els.btnMarkRead.addEventListener('click', markActiveBookAsRead);
         els.detailToggleCover.addEventListener('change', () => {
           const book = state.books.find((b) => b.id === activeDetailBookId);
           if (!book) return;
@@ -4785,12 +5104,13 @@
         els.btnDeleteBook.addEventListener('click', () => {
           const book = state.books.find((b) => b.id === activeDetailBookId);
           if (!book) return;
+          const wasWishlist = getBookStatus(book) === 'wishlist';
           state.books = state.books.filter((b) => b.id !== book.id);
           if (state.books.length === 0) state.isDemo = false;
           closeDetailModal();
           saveAndSync();
           renderShelf();
-          showToast(`„${book.title}“ aus dem Regal genommen.`);
+          showToast(wasWishlist ? `„${book.title}“ von der Merkliste entfernt.` : `„${book.title}“ aus dem Regal genommen.`);
         });
         els.btnMoveLeft.addEventListener('click', () => {
           if (activeDetailBookId) nudgeBookOrder(activeDetailBookId, -1);
@@ -4822,7 +5142,7 @@
             usmColor: saved.usmColor || 'reinweiss',
             viewMode: saved.viewMode || 'genre',
             genres: Array.isArray(saved.genres) && saved.genres.length ? saved.genres : [...DEFAULT_GENRES],
-            books: saved.books,
+            books: saved.books.map((b) => ({ ...b, status: b.status === 'wishlist' ? 'wishlist' : 'read' })),
             isDemo: Boolean(saved.isDemo)
           };
         } else {
