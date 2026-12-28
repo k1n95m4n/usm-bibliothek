@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Bibliothek</title>
-  <meta name="description" content="Persönliches USM-Haller-Bücherregal für deine gelesenen Bücher – minimalistisch, lokal und offline-fähig." />
+  <meta name="description" content="Persönliches Design-Bücherregal (USM Haller, Tylko, Moormann FNP, Vitsœ 606, stocubo) für deine gelesenen Bücher – minimalistisch, lokal und offline-fähig." />
   <meta name="theme-color" content="#EFECE6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -21,8 +21,20 @@
       --wall-top: #F5F3EE;
       --wall-mid: #EFECE6;
       --wall-bottom: #E7E3DB;
+      --wall-grain-opacity: 0.028;
       --floor-line: rgba(45, 42, 36, 0.085);
       --floor-plane: #E5E0D7;
+
+      /* Wall-aware header & open-back shelf label tokens */
+      --header-bg-top: rgba(244, 242, 237, 0.94);
+      --header-bg-bottom: rgba(242, 239, 233, 0.84);
+      --header-border: rgba(26, 27, 29, 0.06);
+      --header-ink: #1A1B1D;
+      --header-ink-muted: #65676B;
+      --header-ink-subtle: #94969B;
+      --open-label: rgba(28, 30, 34, 0.48);
+      --open-label-count: rgba(28, 30, 34, 0.30);
+      --open-empty-icon: rgba(28, 30, 34, 0.19);
 
       /* UI neutrals */
       --ink: #1A1B1D;
@@ -33,13 +45,18 @@
       --border: rgba(26, 27, 29, 0.11);
       --border-strong: rgba(26, 27, 29, 0.22);
 
-      /* USM Haller geometry */
+      /* Shelving geometry */
       --cols: 2;
       --bay-h: 288px;
       --tube: 11px;
       --ball: 21px;
+      --tylko-board: 13px;
+      --fnp-board: 9px;
+      --v606-track-w: 12px;
+      --v606-row-gap: 18px;
+      --stocubo-wall: 9px;
 
-      /* USM Haller active panel theme (default: Reinweiß RAL 9010) */
+      /* Active panel theme (default: Reinweiß RAL 9010) */
       --usm-panel: #F3F2EE;
       --usm-panel-deep: #E8E6E0;
       --usm-side-l: #E5E3DD;
@@ -81,6 +98,7 @@
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
+      transition: background 260ms var(--ease-out);
     }
 
     /* Subtle architectural wall plaster grain */
@@ -90,7 +108,7 @@
       inset: 0;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.028;
+      opacity: var(--wall-grain-opacity);
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
@@ -102,10 +120,11 @@
       top: 0;
       z-index: 40;
       width: 100%;
-      background: linear-gradient(180deg, rgba(244, 242, 237, 0.94) 0%, rgba(242, 239, 233, 0.84) 100%);
+      background: linear-gradient(180deg, var(--header-bg-top) 0%, var(--header-bg-bottom) 100%);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(26, 27, 29, 0.06);
+      border-bottom: 1px solid var(--header-border);
+      transition: background 220ms var(--ease-out), border-color 220ms var(--ease-out);
     }
 
     .header-inner {
@@ -130,10 +149,11 @@
       font-size: 18px;
       font-weight: 500;
       letter-spacing: -0.02em;
-      color: var(--ink);
+      color: var(--header-ink);
       line-height: 1.2;
       user-select: none;
       white-space: nowrap;
+      transition: color 200ms var(--ease-out);
     }
 
     .shelf-tabs {
@@ -153,7 +173,7 @@
       font-family: var(--font-sans);
       font-size: 13px;
       font-weight: 500;
-      color: var(--ink-muted);
+      color: var(--header-ink-muted);
       cursor: pointer;
       display: inline-flex;
       align-items: baseline;
@@ -163,11 +183,11 @@
     }
 
     .shelf-tab:hover {
-      color: var(--ink);
+      color: var(--header-ink);
     }
 
     .shelf-tab.active {
-      color: var(--ink);
+      color: var(--header-ink);
     }
 
     .shelf-tab::after {
@@ -177,7 +197,7 @@
       right: 0;
       bottom: -2px;
       height: 1.5px;
-      background: var(--ink);
+      background: var(--header-ink);
       transform: scaleX(0);
       transform-origin: left center;
       transition: transform 200ms var(--ease-out);
@@ -190,12 +210,12 @@
     .tab-count {
       font-size: 11px;
       font-weight: 400;
-      color: var(--ink-subtle);
+      color: var(--header-ink-subtle);
       font-variant-numeric: tabular-nums;
     }
 
     .shelf-tab.active .tab-count {
-      color: var(--ink-muted);
+      color: var(--header-ink-muted);
     }
 
     .header-actions {
@@ -1963,6 +1983,11 @@
         --bay-h: 266px;
         --tube: 10px;
         --ball: 19px;
+        --tylko-board: 12px;
+        --fnp-board: 8.5px;
+        --v606-track-w: 11px;
+        --v606-row-gap: 16px;
+        --stocubo-wall: 8px;
       }
 
       .header-inner {
@@ -1987,6 +2012,11 @@
         --bay-h: 244px;
         --tube: 9px;
         --ball: 17px;
+        --tylko-board: 11px;
+        --fnp-board: 8px;
+        --v606-track-w: 10px;
+        --v606-row-gap: 14px;
+        --stocubo-wall: 7px;
       }
 
       .header-inner {
@@ -2094,6 +2124,778 @@
         max-height: 92dvh;
       }
     }
+
+    /* =====================================================================
+       DARK WALL THEME CONTRAST ("DUNKLER SALON")
+       ===================================================================== */
+    html[data-wall-dark="true"] {
+      --header-bg-top: rgba(34, 36, 41, 0.90);
+      --header-bg-bottom: rgba(26, 28, 32, 0.82);
+      --header-border: rgba(255, 255, 255, 0.09);
+      --header-ink: #F2F0EB;
+      --header-ink-muted: rgba(242, 240, 235, 0.62);
+      --header-ink-subtle: rgba(242, 240, 235, 0.42);
+      --open-label: rgba(242, 240, 235, 0.56);
+      --open-label-count: rgba(242, 240, 235, 0.34);
+      --open-empty-icon: rgba(242, 240, 235, 0.24);
+    }
+
+    html[data-wall-dark="true"] .shelf-tabs {
+      border-left-color: rgba(255, 255, 255, 0.14);
+    }
+
+    html[data-wall-dark="true"] .btn-primary-min {
+      background: #F2F0EB;
+      border-color: #F2F0EB;
+      color: #191B1E;
+    }
+
+    html[data-wall-dark="true"] .btn-primary-min:hover {
+      background: #FFFFFF;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.36);
+    }
+
+    html[data-wall-dark="true"] .modal-card .btn-primary-min,
+    html[data-wall-dark="true"] .drawer .btn-primary-min {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FAF9F6;
+    }
+
+    html[data-wall-dark="true"] .modal-card .btn-primary-min:hover,
+    html[data-wall-dark="true"] .drawer .btn-primary-min:hover {
+      background: #2D2F33;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    html[data-wall-dark="true"] .btn-menu-min {
+      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #F2F0EB;
+    }
+
+    html[data-wall-dark="true"] .btn-menu-min:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    html[data-wall-dark="true"] .context-strip {
+      border-color: rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(242, 240, 235, 0.72);
+    }
+
+    html[data-wall-dark="true"] .context-strip-btn {
+      color: #F2F0EB;
+      text-decoration-color: rgba(242, 240, 235, 0.38);
+    }
+
+    html[data-wall-dark="true"] .context-strip-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      text-decoration-color: #F2F0EB;
+    }
+
+    html[data-wall-dark="true"] .usm-floor-shadow {
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.56) 0%, rgba(0, 0, 0, 0.22) 48%, transparent 76%);
+    }
+
+    @media (max-width: 560px) {
+      html[data-wall-dark="true"] .shelf-tabs {
+        border-top-color: rgba(255, 255, 255, 0.09);
+      }
+    }
+
+    /* =====================================================================
+       TYLKO (TYPE01) — 13-PLY BIRCH MULTIPLEX EDGES & RECESSED PLINTH
+       ===================================================================== */
+    .usm-unit[data-shelf-system="tylko"] {
+      padding: var(--tylko-board);
+      background: transparent;
+      box-shadow:
+        0 26px 52px -24px rgba(24, 22, 18, 0.28),
+        0 10px 22px -12px rgba(24, 22, 18, 0.16);
+    }
+
+    .usm-unit[data-shelf-system="tylko"] .usm-grid {
+      gap: var(--tylko-board);
+    }
+
+    .usm-unit[data-shelf-system="tylko"] .usm-bay {
+      box-shadow:
+        inset 0 0 0 1px var(--usm-seam),
+        inset 0 24px 32px -16px rgba(0, 0, 0, 0.22),
+        inset 16px 0 22px -16px rgba(0, 0, 0, 0.12),
+        inset -16px 0 22px -16px rgba(0, 0, 0, 0.12);
+    }
+
+    .tylko-board-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: var(--tylko-board);
+      background: repeating-linear-gradient(
+        180deg,
+        var(--tylko-ply-light) 0px,
+        var(--tylko-ply-light) 1.5px,
+        var(--tylko-ply-dark) 1.5px,
+        var(--tylko-ply-mid) 2.5px,
+        var(--tylko-ply-light) 2.5px,
+        var(--tylko-ply-light) 4px
+      );
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+        0 2px 5px rgba(0, 0, 0, 0.16);
+      z-index: 14;
+    }
+
+    .tylko-board-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: var(--tylko-board);
+      background: repeating-linear-gradient(
+        90deg,
+        var(--tylko-ply-light) 0px,
+        var(--tylko-ply-light) 1.5px,
+        var(--tylko-ply-dark) 1.5px,
+        var(--tylko-ply-mid) 2.5px,
+        var(--tylko-ply-light) 2.5px,
+        var(--tylko-ply-light) 4px
+      );
+      box-shadow:
+        inset 1px 0 0 rgba(255, 255, 255, 0.32),
+        inset -1px 0 0 rgba(0, 0, 0, 0.16),
+        2px 0 4px rgba(0, 0, 0, 0.14);
+      z-index: 13;
+    }
+
+    .tylko-plinth {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 0;
+      height: 18px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.34) 0%, var(--tylko-plinth) 28%, var(--tylko-plinth) 100%);
+      border-radius: 0 0 2px 2px;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    /* =====================================================================
+       NILS HOLGER MOORMANN FNP — OPEN BACK + PROTRUDING ALU RAILS
+       ===================================================================== */
+    .usm-unit[data-shelf-system="fnp"] {
+      padding: var(--fnp-board);
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .usm-unit[data-shelf-system="fnp"] .usm-grid {
+      gap: var(--fnp-board);
+    }
+
+    .usm-unit[data-shelf-system="fnp"] .usm-bay {
+      background: transparent;
+      box-shadow: none;
+      overflow: visible;
+    }
+
+    .usm-unit[data-shelf-system="fnp"] .usm-bay::before,
+    .usm-unit[data-shelf-system="fnp"] .usm-bay::after {
+      display: none;
+    }
+
+    .usm-unit[data-shelf-system="fnp"] .usm-bay-label {
+      color: var(--open-label);
+    }
+
+    .usm-unit[data-shelf-system="fnp"] .usm-bay-count {
+      color: var(--open-label-count);
+    }
+
+    .usm-unit[data-shelf-system="fnp"] .usm-empty-plus {
+      color: var(--open-empty-icon);
+    }
+
+    .usm-unit[data-shelf-system="fnp"] .usm-deck {
+      height: 18px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, var(--fnp-board-top) 22%, var(--fnp-board-color) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.24);
+    }
+
+    .usm-unit[data-shelf-system="fnp"] .book-spine,
+    .usm-unit[data-shelf-system="fnp"] .book-cover-card {
+      box-shadow:
+        4px 6px 12px rgba(0, 0, 0, 0.26),
+        1px 2px 3px rgba(0, 0, 0, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .fnp-post {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: var(--fnp-board);
+      background: var(--fnp-board-edge);
+      box-shadow:
+        inset 1px 0 0 rgba(255, 255, 255, 0.18),
+        inset -1px 0 0 rgba(0, 0, 0, 0.22),
+        3px 4px 10px rgba(0, 0, 0, 0.22);
+      z-index: 13;
+    }
+
+    .fnp-shelf {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: var(--fnp-board);
+      background: var(--fnp-board-edge);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+        0 5px 10px -2px rgba(0, 0, 0, 0.2);
+      z-index: 14;
+    }
+
+    .fnp-alu-rail {
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      height: 4px;
+      border-radius: 1px;
+      background: linear-gradient(
+        180deg,
+        var(--fnp-rail-light) 0%,
+        var(--fnp-rail-mid) 52%,
+        var(--fnp-rail-dark) 100%
+      );
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.24);
+      z-index: 16;
+    }
+
+    .fnp-joint {
+      position: absolute;
+      width: 5px;
+      height: 6px;
+      transform: translateX(-50%);
+      border-radius: 1px;
+      background: linear-gradient(90deg, var(--fnp-rail-dark), var(--fnp-rail-light), var(--fnp-rail-dark));
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      z-index: 17;
+    }
+
+    .fnp-leg {
+      position: absolute;
+      top: 0;
+      width: var(--fnp-board);
+      height: 18px;
+      background: var(--fnp-board-edge);
+      box-shadow:
+        inset 1px 0 0 rgba(255, 255, 255, 0.14),
+        inset -1px 0 0 rgba(0, 0, 0, 0.24),
+        2px 4px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    /* =====================================================================
+       VITSŒ 606 (DIETER RAMS) — FLOATING WALL-MOUNTED E-TRACK SYSTEM
+       ===================================================================== */
+    .room-wrapper[data-shelf-system="vitsoe606"] {
+      padding-top: 28px;
+      padding-bottom: 36px;
+    }
+
+    .room-wrapper[data-shelf-system="vitsoe606"] .usm-floor-shadow {
+      opacity: 0;
+      height: 0;
+      margin-top: 0;
+    }
+
+    .usm-unit[data-shelf-system="vitsoe606"] {
+      padding: 0 var(--v606-track-w);
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .usm-unit[data-shelf-system="vitsoe606"] .usm-grid {
+      column-gap: var(--v606-track-w);
+      row-gap: var(--v606-row-gap);
+    }
+
+    .usm-unit[data-shelf-system="vitsoe606"] .usm-bay {
+      background: transparent;
+      box-shadow: none;
+      overflow: visible;
+    }
+
+    .usm-unit[data-shelf-system="vitsoe606"] .usm-bay::before,
+    .usm-unit[data-shelf-system="vitsoe606"] .usm-bay::after {
+      display: none;
+    }
+
+    .usm-unit[data-shelf-system="vitsoe606"] .usm-bay-header {
+      top: 10px;
+      left: 18px;
+      right: 18px;
+    }
+
+    .usm-unit[data-shelf-system="vitsoe606"] .usm-bay-label {
+      color: var(--open-label);
+    }
+
+    .usm-unit[data-shelf-system="vitsoe606"] .usm-bay-count {
+      color: var(--open-label-count);
+    }
+
+    .usm-unit[data-shelf-system="vitsoe606"] .usm-empty-plus {
+      color: var(--open-empty-icon);
+    }
+
+    .usm-unit[data-shelf-system="vitsoe606"] .usm-books-track {
+      padding: 36px 24px 10px;
+    }
+
+    .usm-unit[data-shelf-system="vitsoe606"] .usm-deck {
+      height: 21px;
+      bottom: 0;
+      background: linear-gradient(
+        180deg,
+        var(--v606-shelf-top) 0%,
+        var(--v606-shelf-top) 68%,
+        var(--v606-shelf-lip) 68%,
+        var(--v606-shelf-lip) 74%,
+        var(--v606-shelf-front) 74%,
+        var(--v606-shelf-front) 100%
+      );
+      border-top: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow:
+        0 10px 18px -6px rgba(0, 0, 0, 0.28),
+        0 3px 6px rgba(0, 0, 0, 0.14);
+      z-index: 2;
+    }
+
+    .v606-bookend {
+      position: absolute;
+      bottom: 0;
+      width: 7px;
+      height: 98px;
+      z-index: 5;
+      pointer-events: none;
+      border-radius: 3px 3px 0 0;
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.18);
+    }
+
+    .v606-bookend-l {
+      left: 0;
+      background: linear-gradient(90deg, var(--v606-bookend) 0%, var(--v606-bookend-inner) 100%);
+    }
+
+    .v606-bookend-r {
+      right: 0;
+      background: linear-gradient(270deg, var(--v606-bookend) 0%, var(--v606-bookend-inner) 100%);
+    }
+
+    .v606-pin {
+      position: absolute;
+      top: 14px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #FFFFFF, var(--v606-pin) 65%, #3C4046 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .v606-bookend-l .v606-pin {
+      left: -3px;
+    }
+
+    .v606-bookend-r .v606-pin {
+      right: -3px;
+    }
+
+    .usm-unit[data-shelf-system="vitsoe606"] .book-spine,
+    .usm-unit[data-shelf-system="vitsoe606"] .book-cover-card {
+      box-shadow:
+        4px 6px 13px rgba(0, 0, 0, 0.28),
+        1px 2px 3px rgba(0, 0, 0, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .v606-etrack {
+      position: absolute;
+      top: -28px;
+      bottom: -28px;
+      width: var(--v606-track-w);
+      border-radius: 1.5px;
+      background: linear-gradient(
+        90deg,
+        var(--v606-track-dark) 0%,
+        var(--v606-track-light) 32%,
+        var(--v606-track-mid) 68%,
+        var(--v606-track-dark) 100%
+      );
+      box-shadow:
+        2px 4px 10px rgba(0, 0, 0, 0.2),
+        -1px 0 3px rgba(0, 0, 0, 0.08);
+      z-index: 12;
+    }
+
+    .v606-etrack::after {
+      content: '';
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: 50%;
+      width: 2.5px;
+      transform: translateX(-50%);
+      border-radius: 1px;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.5) 0px,
+        rgba(0, 0, 0, 0.5) 4px,
+        transparent 4px,
+        transparent 12px
+      );
+    }
+
+    /* =====================================================================
+       STOCUBO — MODULAR STACKED CUBES WITH DOUBLE-WALL SEAM (DOPPELFUGE)
+       ===================================================================== */
+    .usm-unit[data-shelf-system="stocubo"] {
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .usm-unit[data-shelf-system="stocubo"] .usm-grid {
+      gap: 3px;
+    }
+
+    .usm-unit[data-shelf-system="stocubo"] .usm-bay {
+      border: var(--stocubo-wall) solid var(--stocubo-frame);
+      box-shadow:
+        0 10px 24px -12px rgba(20, 18, 15, 0.24),
+        0 0 0 0.75px rgba(0, 0, 0, 0.14),
+        inset 0 0 0 1px var(--usm-seam),
+        inset 0 18px 26px -14px rgba(0, 0, 0, 0.2),
+        inset 14px 0 18px -14px rgba(0, 0, 0, 0.12),
+        inset -14px 0 18px -14px rgba(0, 0, 0, 0.12);
+    }
+
+    .usm-unit[data-shelf-system="stocubo"][data-edge-mode="multiplex"] .usm-bay {
+      border-color: var(--stocubo-ply-light);
+      box-shadow:
+        0 10px 24px -12px rgba(20, 18, 15, 0.24),
+        0 0 0 1px rgba(138, 102, 58, 0.52),
+        inset 0 0 0 1.5px var(--stocubo-ply-dark),
+        inset 0 0 0 3px var(--stocubo-ply-light),
+        inset 0 0 0 4.5px rgba(162, 124, 74, 0.65),
+        inset 0 0 0 6px var(--stocubo-ply-light),
+        inset 0 18px 26px -14px rgba(0, 0, 0, 0.22),
+        inset 14px 0 18px -14px rgba(0, 0, 0, 0.14),
+        inset -14px 0 18px -14px rgba(0, 0, 0, 0.14);
+    }
+
+    .stocubo-plinth {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 2px;
+      height: 15px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.36) 0%, var(--stocubo-plinth) 30%, var(--stocubo-plinth) 100%);
+      border-radius: 0 0 2px 2px;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    /* =====================================================================
+       DRAWER SHELF SUMMARY CARD & WALL SWATCHES
+       ===================================================================== */
+    .shelf-summary-card {
+      width: 100%;
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      border-radius: 3px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .shelf-summary-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .shelf-summary-thumb {
+      width: 82px;
+      height: 54px;
+      flex-shrink: 0;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--wall-top) 0%, var(--wall-mid) 65%, var(--wall-bottom) 100%);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .shelf-summary-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .shelf-summary-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shelf-summary-finish {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shelf-summary-cta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 5px 8px;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .shelf-summary-card:hover .shelf-summary-cta {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #FAF9F6;
+    }
+
+    .wall-swatches {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .wall-swatch-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      border-radius: 3px;
+      padding: 6px 6px 7px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 150ms ease, transform 140ms ease;
+    }
+
+    .wall-swatch-btn:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .wall-swatch-btn.active {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 1px var(--ink);
+    }
+
+    .wall-swatch-tile {
+      width: 100%;
+      height: 22px;
+      border-radius: 2px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+    }
+
+    .wall-swatch-name {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    /* =====================================================================
+       REGAL-GALERIE MODAL
+       ===================================================================== */
+    .modal-card.gallery-modal-card {
+      width: min(820px, 100%);
+      max-height: min(92dvh, 860px);
+    }
+
+    .gallery-modal-body {
+      padding: 16px 20px 18px;
+      gap: 14px;
+    }
+
+    .gallery-modal-body #gallery-target-switcher {
+      flex-shrink: 0;
+    }
+
+    .shelf-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .shelf-card {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-elevated);
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    .shelf-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .shelf-card.selected {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 1px var(--ink), 0 10px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .shelf-card-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 220 / 138;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+      padding: 4px 6px;
+    }
+
+    .shelf-card-badge {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2.5px 6px;
+      border-radius: 2px;
+      background: rgba(26, 27, 29, 0.82);
+      color: #FAF9F6;
+      z-index: 2;
+    }
+
+    .shelf-card-info {
+      padding: 9px 11px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .shelf-card-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .shelf-card-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .shelf-card-year {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--ink-subtle);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .shelf-card-designer {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .shelf-card-tagline {
+      margin-top: 2px;
+      font-size: 10.5px;
+      line-height: 1.32;
+      color: var(--ink-muted);
+    }
+
+    .gallery-finish-panel {
+      flex-shrink: 0;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 3px;
+    }
+
+    .gallery-finish-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .gallery-finish-swatches .usm-swatch-btn {
+      min-width: 74px;
+      padding: 7px 6px 6px;
+      flex: 0 0 auto;
+    }
+
+    .gallery-selection-summary {
+      font-size: 12px;
+      color: var(--ink-muted);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 760px) {
+      .shelf-gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .shelf-gallery-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .gallery-selection-summary {
+        display: none;
+      }
+
+      .gallery-modal-card .modal-footer {
+        justify-content: flex-end;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2143,8 +2945,8 @@
     </div>
   </div>
 
-  <!-- MAIN USM HALLER SHELF STAGE -->
-  <main class="stage" aria-label="USM Haller Bücherregal">
+  <!-- MAIN DESIGN SHELF STAGE -->
+  <main id="main-stage" class="stage" aria-label="Design-Bücherregal">
     <div id="room-wrapper" class="room-wrapper">
       <div class="usm-unit-outer">
         <section id="usm-unit" class="usm-unit" aria-live="polite">
@@ -2202,10 +3004,10 @@
         <p id="view-hint" class="helper-hint"></p>
       </div>
 
-      <!-- USM Haller Original Colors -->
+      <!-- Design Shelf System & Finish -->
       <div>
-        <span class="drawer-section-label">USM-Haller-Farbe</span>
-        <div id="usm-color-target" class="segmented cols-2" role="tablist" aria-label="Regal für Farbauswahl" style="margin-bottom: 10px;">
+        <span class="drawer-section-label">Design-Regal</span>
+        <div id="usm-color-target" class="segmented cols-2" role="tablist" aria-label="Regal für Auswahl" style="margin-bottom: 10px;">
           <button class="seg-btn active" type="button" data-color-target="read" role="tab">
             <span id="color-dot-read" style="display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid rgba(0,0,0,0.22);margin-right:6px;vertical-align:middle;"></span>Hauptregal
           </button>
@@ -2213,7 +3015,21 @@
             <span id="color-dot-wishlist" style="display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid rgba(0,0,0,0.22);margin-right:6px;vertical-align:middle;"></span>Merkliste
           </button>
         </div>
-        <div id="usm-color-swatches" class="usm-swatches"></div>
+        <button id="btn-open-shelf-gallery" class="shelf-summary-card" type="button" aria-haspopup="dialog" aria-controls="shelf-gallery-modal">
+          <span id="drawer-shelf-thumb" class="shelf-summary-thumb" aria-hidden="true"></span>
+          <span class="shelf-summary-meta">
+            <span id="drawer-shelf-name" class="shelf-summary-name">USM Haller</span>
+            <span id="drawer-shelf-finish" class="shelf-summary-finish">Reinweiß</span>
+          </span>
+          <span class="shelf-summary-cta">Regal wählen</span>
+        </button>
+        <div id="usm-color-swatches" class="usm-swatches" style="margin-top: 10px;"></div>
+      </div>
+
+      <!-- Global Wall Theme -->
+      <div>
+        <span class="drawer-section-label">Wandfarbe</span>
+        <div id="wall-theme-swatches" class="wall-swatches"></div>
       </div>
 
       <!-- Library Name -->
@@ -2252,7 +3068,7 @@
 
     <div class="drawer-footer">
       <span id="drawer-book-count">0 Bücher</span>
-      <span>USM Haller · Lokal</span>
+      <span id="drawer-system-label">USM Haller · Lokal</span>
     </div>
   </aside>
 
@@ -2474,6 +3290,46 @@
     </div>
   </div>
 
+  <!-- DESIGN SHELF GALLERY MODAL -->
+  <div id="shelf-gallery-modal" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="gallery-modal-title" aria-hidden="true">
+    <div class="modal-card gallery-modal-card">
+      <div class="modal-header">
+        <h2 id="gallery-modal-title" class="modal-title">Design-Regal wählen</h2>
+        <button id="btn-close-gallery" class="btn-icon-close" type="button" aria-label="Galerie schließen">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body gallery-modal-body">
+        <div id="gallery-target-switcher" class="segmented cols-2" role="tablist" aria-label="Regal-Bereich auswählen">
+          <button class="seg-btn active" type="button" data-gallery-target="read" role="tab">
+            <span data-gallery-dot="read"></span>Hauptregal
+          </button>
+          <button class="seg-btn" type="button" data-gallery-target="wishlist" role="tab">
+            <span data-gallery-dot="wishlist"></span>Merkliste
+          </button>
+        </div>
+
+        <div id="shelf-gallery-grid" class="shelf-gallery-grid" role="group" aria-label="Verfügbare Design-Regale"></div>
+
+        <div id="gallery-finish-panel" class="gallery-finish-panel">
+          <span id="gallery-finish-heading" class="drawer-section-label" style="margin-bottom: 10px;">Ausführung</span>
+          <div id="gallery-finish-swatches" class="gallery-finish-swatches"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span id="gallery-selection-summary" class="gallery-selection-summary"></span>
+        <div style="display: flex; gap: 8px; flex-shrink: 0;">
+          <button id="btn-cancel-gallery" class="btn-secondary" type="button">Abbrechen</button>
+          <button id="btn-apply-gallery" class="btn-primary-min" type="button">Übernehmen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -2612,6 +3468,524 @@
           labelCount: 'rgba(242, 243, 245, 0.34)',
           emptyIcon: 'rgba(242, 243, 245, 0.20)',
           seam: 'rgba(0, 0, 0, 0.48)'
+        }
+      ];
+
+      const SHELF_SYSTEMS = [
+        {
+          id: 'usm',
+          name: 'USM Haller',
+          shortName: 'USM Haller',
+          designer: 'Fritz Haller & Paul Schärer',
+          year: '1963',
+          tagline: 'Chromrohre, Kugelverbinder & pulverbeschichtete Stahlpaneele',
+          openBack: false,
+          wallMounted: false,
+          defaultFinish: 'reinweiss',
+          finishes: USM_COLORS
+        },
+        {
+          id: 'tylko',
+          name: 'Tylko',
+          shortName: 'Tylko',
+          designer: 'Tylko Studio',
+          year: 'Type01',
+          tagline: 'Markante 13-lagige Birken-Multiplex-Kanten & matte Farbflächen',
+          openBack: false,
+          wallMounted: false,
+          defaultFinish: 'schneeweiss',
+          finishes: [
+            {
+              id: 'schneeweiss',
+              name: 'Schneeweiß',
+              swatch: '#F6F5F1',
+              swatchAccent: '#DEC49B',
+              panel: '#F5F4F0',
+              panelDeep: '#E9E7E1',
+              sideL: '#E6E4DD',
+              sideR: '#DFDCD5',
+              deckBack: '#E8E6DF',
+              deckFront: '#FAF9F6',
+              lip: '#FFFFFF',
+              plyLight: '#E8D3B0',
+              plyMid: '#CFAF82',
+              plyDark: '#B38E5E',
+              plinth: '#2A2C30',
+              label: 'rgba(28, 30, 34, 0.48)',
+              labelCount: 'rgba(28, 30, 34, 0.28)',
+              emptyIcon: 'rgba(28, 30, 34, 0.18)',
+              seam: 'rgba(0, 0, 0, 0.12)'
+            },
+            {
+              id: 'sand',
+              name: 'Sandbeige',
+              swatch: '#DDD2C0',
+              swatchAccent: '#DEC49B',
+              panel: '#DDD2C0',
+              panelDeep: '#CFC2AE',
+              sideL: '#CCBFA9',
+              sideR: '#C4B69F',
+              deckBack: '#D1C4B0',
+              deckFront: '#E7DEC9',
+              lip: '#F1EAD9',
+              plyLight: '#E8D3B0',
+              plyMid: '#CFAF82',
+              plyDark: '#B38E5E',
+              plinth: '#3B352D',
+              label: 'rgba(42, 34, 24, 0.56)',
+              labelCount: 'rgba(42, 34, 24, 0.34)',
+              emptyIcon: 'rgba(42, 34, 24, 0.22)',
+              seam: 'rgba(0, 0, 0, 0.15)'
+            },
+            {
+              id: 'terrakotta',
+              name: 'Terrakotta',
+              swatch: '#B85D43',
+              swatchAccent: '#DEC49B',
+              panel: '#B55B41',
+              panelDeep: '#9E4B33',
+              sideL: '#9B4831',
+              sideR: '#90422C',
+              deckBack: '#A24E36',
+              deckFront: '#C66E54',
+              lip: '#D6846B',
+              plyLight: '#E8D3B0',
+              plyMid: '#CFAF82',
+              plyDark: '#B38E5E',
+              plinth: '#3A231D',
+              label: 'rgba(255, 247, 242, 0.72)',
+              labelCount: 'rgba(255, 247, 242, 0.44)',
+              emptyIcon: 'rgba(255, 247, 242, 0.28)',
+              seam: 'rgba(0, 0, 0, 0.22)'
+            },
+            {
+              id: 'mitternachtsblau',
+              name: 'Mitternacht',
+              swatch: '#23374D',
+              swatchAccent: '#DEC49B',
+              panel: '#23374D',
+              panelDeep: '#1A2A3B',
+              sideL: '#19293A',
+              sideR: '#162433',
+              deckBack: '#1C2E41',
+              deckFront: '#2E4660',
+              lip: '#415D7B',
+              plyLight: '#E8D3B0',
+              plyMid: '#CFAF82',
+              plyDark: '#B38E5E',
+              plinth: '#16202B',
+              label: 'rgba(240, 246, 252, 0.68)',
+              labelCount: 'rgba(240, 246, 252, 0.42)',
+              emptyIcon: 'rgba(240, 246, 252, 0.26)',
+              seam: 'rgba(0, 0, 0, 0.30)'
+            },
+            {
+              id: 'waldgruen',
+              name: 'Waldgrün',
+              swatch: '#2C4A3E',
+              swatchAccent: '#DEC49B',
+              panel: '#2C4A3E',
+              panelDeep: '#223B31',
+              sideL: '#213930',
+              sideR: '#1D332B',
+              deckBack: '#254035',
+              deckFront: '#385C4D',
+              lip: '#4D7363',
+              plyLight: '#E8D3B0',
+              plyMid: '#CFAF82',
+              plyDark: '#B38E5E',
+              plinth: '#182620',
+              label: 'rgba(240, 250, 245, 0.68)',
+              labelCount: 'rgba(240, 250, 245, 0.42)',
+              emptyIcon: 'rgba(240, 250, 245, 0.26)',
+              seam: 'rgba(0, 0, 0, 0.28)'
+            },
+            {
+              id: 'senfgelb',
+              name: 'Senfgelb',
+              swatch: '#D59E2D',
+              swatchAccent: '#DEC49B',
+              panel: '#D39C2B',
+              panelDeep: '#BC8921',
+              sideL: '#B98720',
+              sideR: '#AF7F1D',
+              deckBack: '#C28F23',
+              deckFront: '#E0AE46',
+              lip: '#EBC369',
+              plyLight: '#E8D3B0',
+              plyMid: '#CFAF82',
+              plyDark: '#B38E5E',
+              plinth: '#3B3018',
+              label: 'rgba(38, 28, 8, 0.58)',
+              labelCount: 'rgba(38, 28, 8, 0.36)',
+              emptyIcon: 'rgba(38, 28, 8, 0.24)',
+              seam: 'rgba(0, 0, 0, 0.18)'
+            },
+            {
+              id: 'graphit',
+              name: 'Graphit',
+              swatch: '#2E3033',
+              swatchAccent: '#DEC49B',
+              panel: '#2E3033',
+              panelDeep: '#242628',
+              sideL: '#232527',
+              sideR: '#1F2123',
+              deckBack: '#27292C',
+              deckFront: '#3C3F43',
+              lip: '#52565C',
+              plyLight: '#E8D3B0',
+              plyMid: '#CFAF82',
+              plyDark: '#B38E5E',
+              plinth: '#191B1D',
+              label: 'rgba(242, 243, 245, 0.62)',
+              labelCount: 'rgba(242, 243, 245, 0.36)',
+              emptyIcon: 'rgba(242, 243, 245, 0.22)',
+              seam: 'rgba(0, 0, 0, 0.38)'
+            }
+          ]
+        },
+        {
+          id: 'fnp',
+          name: 'Moormann FNP',
+          shortName: 'Moormann FNP',
+          designer: 'Axel Kufus',
+          year: '1989',
+          tagline: 'Filigrane offene Fachstruktur mit gesteckten Alu-Flachschienen',
+          openBack: true,
+          wallMounted: false,
+          defaultFinish: 'schwarz',
+          finishes: [
+            {
+              id: 'schwarz',
+              name: 'Schwarz MDF',
+              swatch: '#262729',
+              swatchAccent: '#C5C9CF',
+              board: '#262729',
+              boardTop: '#333538',
+              boardEdge: '#3C3F44',
+              railLight: '#ECEFF2',
+              railMid: '#B8BEC6',
+              railDark: '#7C828B'
+            },
+            {
+              id: 'weiss-birke',
+              name: 'Weiß / Birke',
+              swatch: '#F4F3EE',
+              swatchAccent: '#DFC49B',
+              board: '#F4F3EE',
+              boardTop: '#FAF9F6',
+              boardEdge: '#DFC49B',
+              railLight: '#ECEFF2',
+              railMid: '#B8BEC6',
+              railDark: '#7C828B'
+            },
+            {
+              id: 'birke',
+              name: 'Birke Natur',
+              swatch: '#E2C8A0',
+              swatchAccent: '#BFA072',
+              board: '#E2C8A0',
+              boardTop: '#ECD6B4',
+              boardEdge: '#CCA979',
+              railLight: '#ECEFF2',
+              railMid: '#B8BEC6',
+              railDark: '#7C828B'
+            },
+            {
+              id: 'anthrazit',
+              name: 'Anthrazit',
+              swatch: '#4A4D52',
+              swatchAccent: '#C5C9CF',
+              board: '#4A4D52',
+              boardTop: '#585C62',
+              boardEdge: '#35383C',
+              railLight: '#ECEFF2',
+              railMid: '#B8BEC6',
+              railDark: '#7C828B'
+            },
+            {
+              id: 'warmgrau',
+              name: 'Warmgrau',
+              swatch: '#C8C3B9',
+              swatchAccent: '#D8BD96',
+              board: '#C8C3B9',
+              boardTop: '#D4D0C7',
+              boardEdge: '#D8BD96',
+              railLight: '#ECEFF2',
+              railMid: '#B8BEC6',
+              railDark: '#7C828B'
+            }
+          ]
+        },
+        {
+          id: 'vitsoe606',
+          name: 'Regalsystem 606',
+          shortName: 'Vitsœ 606',
+          designer: 'Dieter Rams · Vitsœ',
+          year: '1960',
+          tagline: 'Schwebende Wandmontage mit Alu-E-Profilen & gekanteten Fachböden',
+          openBack: true,
+          wallMounted: true,
+          defaultFinish: 'alu-silber',
+          finishes: [
+            {
+              id: 'alu-silber',
+              name: 'Alu Silber',
+              swatch: '#D4D8DD',
+              shelfTop: '#DFE2E6',
+              shelfFront: '#C8CCD2',
+              shelfLip: '#EEF0F3',
+              bookend: '#D4D8DD',
+              bookendInner: '#BFC4CB',
+              trackLight: '#E8EBEF',
+              trackMid: '#B8BEC6',
+              trackDark: '#7C828A',
+              pinColor: '#9AA0A8'
+            },
+            {
+              id: 'mattweiss',
+              name: 'Mattweiß',
+              swatch: '#F4F3EE',
+              swatchAccent: '#C8CCD2',
+              shelfTop: '#F5F4F0',
+              shelfFront: '#EAE8E2',
+              shelfLip: '#FFFFFF',
+              bookend: '#F2F1EC',
+              bookendInner: '#E2E0D9',
+              trackLight: '#E5E8EC',
+              trackMid: '#BAC0C8',
+              trackDark: '#828890',
+              pinColor: '#A6ACB4'
+            },
+            {
+              id: 'mattschwarz',
+              name: 'Mattschwarz',
+              swatch: '#25272A',
+              shelfTop: '#2B2D31',
+              shelfFront: '#1F2124',
+              shelfLip: '#3E4147',
+              bookend: '#25272A',
+              bookendInner: '#1B1D20',
+              trackLight: '#3C3F45',
+              trackMid: '#26282C',
+              trackDark: '#16171A',
+              pinColor: '#585C64'
+            },
+            {
+              id: 'silber-buche',
+              name: 'Silber / Buche',
+              swatch: '#DFC39B',
+              swatchAccent: '#CFD3D8',
+              shelfTop: '#E3C79E',
+              shelfFront: '#CEAF82',
+              shelfLip: '#EED6B2',
+              bookend: '#D4D8DD',
+              bookendInner: '#BFC4CB',
+              trackLight: '#E8EBEF',
+              trackMid: '#B8BEC6',
+              trackDark: '#7C828A',
+              pinColor: '#9AA0A8'
+            }
+          ]
+        },
+        {
+          id: 'stocubo',
+          name: 'stocubo',
+          shortName: 'stocubo',
+          designer: 'stocubo',
+          year: 'Berlin',
+          tagline: 'Modular gestapelte Einzelwürfel mit markanter Doppelfuge',
+          openBack: false,
+          wallMounted: false,
+          defaultFinish: 'reinweiss',
+          finishes: [
+            {
+              id: 'reinweiss',
+              name: 'Reinweiß',
+              swatch: '#F6F5F1',
+              panel: '#F5F4F0',
+              panelDeep: '#E9E7E1',
+              sideL: '#E5E3DC',
+              sideR: '#DEDBD3',
+              deckBack: '#E7E5DE',
+              deckFront: '#FAF9F6',
+              lip: '#FFFFFF',
+              frame: '#FAF9F6',
+              plinth: '#2A2C30',
+              edgeMode: 'solid',
+              label: 'rgba(28, 30, 34, 0.48)',
+              labelCount: 'rgba(28, 30, 34, 0.28)',
+              emptyIcon: 'rgba(28, 30, 34, 0.18)',
+              seam: 'rgba(0, 0, 0, 0.12)'
+            },
+            {
+              id: 'birke-multiplex',
+              name: 'Multiplex',
+              swatch: '#F4F2EC',
+              swatchAccent: '#DFC39B',
+              panel: '#F4F2EC',
+              panelDeep: '#E6E2D9',
+              sideL: '#E2DDD3',
+              sideR: '#DBD5CA',
+              deckBack: '#E4E0D7',
+              deckFront: '#F8F7F2',
+              lip: '#FFFFFF',
+              frame: '#E5CFA9',
+              plyLight: '#E8D3B0',
+              plyDark: '#B89464',
+              plinth: '#352D23',
+              edgeMode: 'multiplex',
+              label: 'rgba(34, 30, 24, 0.50)',
+              labelCount: 'rgba(34, 30, 24, 0.30)',
+              emptyIcon: 'rgba(34, 30, 24, 0.20)',
+              seam: 'rgba(0, 0, 0, 0.14)'
+            },
+            {
+              id: 'graphit',
+              name: 'Graphit',
+              swatch: '#26282B',
+              panel: '#282A2E',
+              panelDeep: '#1E2023',
+              sideL: '#1D1F22',
+              sideR: '#1A1C1F',
+              deckBack: '#212327',
+              deckFront: '#34373C',
+              lip: '#4A4E55',
+              frame: '#32353A',
+              plinth: '#181A1C',
+              edgeMode: 'solid',
+              label: 'rgba(242, 243, 245, 0.58)',
+              labelCount: 'rgba(242, 243, 245, 0.34)',
+              emptyIcon: 'rgba(242, 243, 245, 0.20)',
+              seam: 'rgba(0, 0, 0, 0.42)'
+            },
+            {
+              id: 'lichtgrau',
+              name: 'Lichtgrau',
+              swatch: '#D5D7D9',
+              panel: '#D5D7D9',
+              panelDeep: '#C6C9CD',
+              sideL: '#C3C6CB',
+              sideR: '#BCBFC4',
+              deckBack: '#C8CBD0',
+              deckFront: '#E0E2E5',
+              lip: '#ECEEEF',
+              frame: '#DEE0E3',
+              plinth: '#303338',
+              edgeMode: 'solid',
+              label: 'rgba(26, 28, 32, 0.54)',
+              labelCount: 'rgba(26, 28, 32, 0.32)',
+              emptyIcon: 'rgba(26, 28, 32, 0.22)',
+              seam: 'rgba(0, 0, 0, 0.15)'
+            },
+            {
+              id: 'salbei',
+              name: 'Salbei',
+              swatch: '#BCC5B7',
+              panel: '#BCC5B7',
+              panelDeep: '#ACB7A7',
+              sideL: '#A9B4A4',
+              sideR: '#A1AC9C',
+              deckBack: '#B0BAAB',
+              deckFront: '#CBD3C7',
+              lip: '#DCE2D9',
+              frame: '#C7CFC2',
+              plinth: '#313630',
+              edgeMode: 'solid',
+              label: 'rgba(28, 34, 28, 0.56)',
+              labelCount: 'rgba(28, 34, 28, 0.34)',
+              emptyIcon: 'rgba(28, 34, 28, 0.22)',
+              seam: 'rgba(0, 0, 0, 0.15)'
+            },
+            {
+              id: 'eiche',
+              name: 'Eiche Natur',
+              swatch: '#D8BE94',
+              panel: '#D6BB8F',
+              panelDeep: '#C5A777',
+              sideL: '#C2A373',
+              sideR: '#BA9B6B',
+              deckBack: '#C9AC7E',
+              deckFront: '#E2CAA4',
+              lip: '#EDD9B8',
+              frame: '#DFC69D',
+              plinth: '#3C3224',
+              edgeMode: 'solid',
+              label: 'rgba(42, 32, 18, 0.58)',
+              labelCount: 'rgba(42, 32, 18, 0.36)',
+              emptyIcon: 'rgba(42, 32, 18, 0.24)',
+              seam: 'rgba(0, 0, 0, 0.16)'
+            }
+          ]
+        }
+      ];
+
+      const WALL_THEMES = [
+        {
+          id: 'galerieweiss',
+          name: 'Galerieweiß',
+          top: '#F5F3EE',
+          mid: '#EFECE6',
+          bottom: '#E7E3DB',
+          swatch: '#EFECE6',
+          themeColor: '#EFECE6',
+          dark: false,
+          grainOpacity: 0.028
+        },
+        {
+          id: 'warmgrau',
+          name: 'Warmgrau',
+          top: '#E8E5DD',
+          mid: '#DFDCD3',
+          bottom: '#D4D0C6',
+          swatch: '#DFDCD3',
+          themeColor: '#DFDCD3',
+          dark: false,
+          grainOpacity: 0.032
+        },
+        {
+          id: 'sichtbeton',
+          name: 'Sichtbeton',
+          top: '#DCDFE2',
+          mid: '#D1D4D8',
+          bottom: '#C4C8CD',
+          swatch: '#D1D4D8',
+          themeColor: '#D1D4D8',
+          dark: false,
+          grainOpacity: 0.048
+        },
+        {
+          id: 'atelier-salbei',
+          name: 'Atelier-Salbei',
+          top: '#E3E7DF',
+          mid: '#D8DED3',
+          bottom: '#CBD2C5',
+          swatch: '#D8DED3',
+          themeColor: '#D8DED3',
+          dark: false,
+          grainOpacity: 0.030
+        },
+        {
+          id: 'sandstein',
+          name: 'Sandstein',
+          top: '#EEE4D8',
+          mid: '#E5D7C8',
+          bottom: '#D9C8B6',
+          swatch: '#E5D7C8',
+          themeColor: '#E5D7C8',
+          dark: false,
+          grainOpacity: 0.032
+        },
+        {
+          id: 'dunkler-salon',
+          name: 'Dunkler Salon',
+          top: '#2A2C31',
+          mid: '#222428',
+          bottom: '#191B1E',
+          swatch: '#23252A',
+          themeColor: '#222428',
+          dark: true,
+          grainOpacity: 0.036
         }
       ];
 
@@ -2975,10 +4349,19 @@
          APP STATE
          =================================================================== */
       let state = {
-        version: 1,
+        version: 2,
         title: 'Bibliothek',
         usmColor: 'reinweiss',
         wishlistUsmColor: 'reinweiss',
+        shelfSystem: 'usm',
+        shelfFinish: 'reinweiss',
+        wishlistShelfSystem: 'usm',
+        wishlistShelfFinish: 'reinweiss',
+        finishMemory: {
+          read: { usm: 'reinweiss' },
+          wishlist: { usm: 'reinweiss' }
+        },
+        wallTheme: 'galerieweiss',
         viewMode: 'genre', // 'genre' | 'chronological' | 'free'
         genres: [...DEFAULT_GENRES],
         books: createStarterBooks(),
@@ -2987,6 +4370,10 @@
 
       let activeTab = 'read'; // 'read' | 'wishlist'
       let activeColorTarget = 'read'; // 'read' | 'wishlist'
+      let galleryTarget = 'read'; // 'read' | 'wishlist'
+      let gallerySelectedSystem = 'usm';
+      let gallerySelectedFinish = 'reinweiss';
+      let galleryTempFinishes = {};
       let searchQuery = '';
       let activeDetailBookId = null;
       let activeFormStatus = 'read'; // 'read' | 'wishlist'
@@ -3012,6 +4399,7 @@
         shelfTabs: $('shelf-tabs'),
         tabCountRead: $('tab-count-read'),
         tabCountWishlist: $('tab-count-wishlist'),
+        mainStage: $('main-stage'),
         roomWrapper: $('room-wrapper'),
         btnAddBook: $('btn-add-book'),
         btnOpenMenu: $('btn-open-menu'),
@@ -3037,7 +4425,12 @@
         usmColorTarget: $('usm-color-target'),
         colorDotRead: $('color-dot-read'),
         colorDotWishlist: $('color-dot-wishlist'),
+        btnOpenShelfGallery: $('btn-open-shelf-gallery'),
+        drawerShelfThumb: $('drawer-shelf-thumb'),
+        drawerShelfName: $('drawer-shelf-name'),
+        drawerShelfFinish: $('drawer-shelf-finish'),
         usmColorSwatches: $('usm-color-swatches'),
+        wallThemeSwatches: $('wall-theme-swatches'),
         inputLibraryName: $('input-library-name'),
         drawerGenreChips: $('drawer-genre-chips'),
         inputNewGenre: $('input-new-genre'),
@@ -3046,6 +4439,17 @@
         btnImportJson: $('btn-import-json'),
         fileImportJson: $('file-import-json'),
         drawerBookCount: $('drawer-book-count'),
+        drawerSystemLabel: $('drawer-system-label'),
+        // Shelf Gallery Modal
+        galleryModal: $('shelf-gallery-modal'),
+        btnCloseGallery: $('btn-close-gallery'),
+        btnCancelGallery: $('btn-cancel-gallery'),
+        btnApplyGallery: $('btn-apply-gallery'),
+        galleryTargetSwitcher: $('gallery-target-switcher'),
+        shelfGalleryGrid: $('shelf-gallery-grid'),
+        galleryFinishHeading: $('gallery-finish-heading'),
+        galleryFinishSwatches: $('gallery-finish-swatches'),
+        gallerySelectionSummary: $('gallery-selection-summary'),
         // Form Modal
         formModal: $('book-form-modal'),
         formModalTitle: $('form-modal-title'),
@@ -3299,32 +4703,480 @@
       }
 
       /* ===================================================================
-         APPLY USM HALLER COLOR THEME
+         DESIGN SHELF SYSTEMS, WALL THEMES & SVG PREVIEW RENDERER
          =================================================================== */
-      function getUsmColorObj(colorId) {
-        return USM_COLORS.find((x) => x.id === colorId) || USM_COLORS[0];
+      function getShelfSystemObj(systemId) {
+        return SHELF_SYSTEMS.find((s) => s.id === systemId) || SHELF_SYSTEMS[0];
       }
 
-      function getCurrentShelfUsmColor() {
+      function getShelfFinishObj(systemId, finishId) {
+        const sys = getShelfSystemObj(systemId);
+        return sys.finishes.find((f) => f.id === finishId)
+          || sys.finishes.find((f) => f.id === sys.defaultFinish)
+          || sys.finishes[0];
+      }
+
+      function getWallThemeObj(wallId) {
+        return WALL_THEMES.find((w) => w.id === wallId) || WALL_THEMES[0];
+      }
+
+      function getRememberedFinish(target, systemId) {
+        const t = target === 'wishlist' ? 'wishlist' : 'read';
+        const sys = getShelfSystemObj(systemId);
+        const remembered = state.finishMemory && state.finishMemory[t] && state.finishMemory[t][sys.id];
+        return getShelfFinishObj(sys.id, remembered || sys.defaultFinish).id;
+      }
+
+      function getTargetShelfConfig(target) {
+        if (target === 'wishlist') {
+          const sys = getShelfSystemObj(state.wishlistShelfSystem || state.shelfSystem || 'usm');
+          const fin = getShelfFinishObj(sys.id, state.wishlistShelfFinish || (sys.id === 'usm' ? state.wishlistUsmColor : null));
+          return { systemId: sys.id, finishId: fin.id };
+        }
+        const sys = getShelfSystemObj(state.shelfSystem || 'usm');
+        const fin = getShelfFinishObj(sys.id, state.shelfFinish || (sys.id === 'usm' ? state.usmColor : null));
+        return { systemId: sys.id, finishId: fin.id };
+      }
+
+      function getCurrentShelfConfig() {
         const hasFilter = searchQuery.trim().length > 0;
         const isSideboard = activeTab === 'wishlist' && !hasFilter;
-        return isSideboard ? (state.wishlistUsmColor || state.usmColor) : state.usmColor;
+        return getTargetShelfConfig(isSideboard ? 'wishlist' : 'read');
       }
 
-      function applyUsmColor(colorId) {
-        const c = getUsmColorObj(colorId);
+      function setTargetShelfConfig(target, systemId, finishId) {
+        const t = target === 'wishlist' ? 'wishlist' : 'read';
+        const sys = getShelfSystemObj(systemId);
+        const fin = getShelfFinishObj(sys.id, finishId);
+
+        if (!state.finishMemory) state.finishMemory = { read: {}, wishlist: {} };
+        if (!state.finishMemory[t]) state.finishMemory[t] = {};
+        state.finishMemory[t][sys.id] = fin.id;
+
+        if (t === 'wishlist') {
+          state.wishlistShelfSystem = sys.id;
+          state.wishlistShelfFinish = fin.id;
+          if (sys.id === 'usm') state.wishlistUsmColor = fin.id;
+        } else {
+          state.shelfSystem = sys.id;
+          state.shelfFinish = fin.id;
+          if (sys.id === 'usm') state.usmColor = fin.id;
+        }
+      }
+
+      function applyWallTheme(wallId) {
+        const w = getWallThemeObj(wallId);
         const root = document.documentElement.style;
-        root.setProperty('--usm-panel', c.panel);
-        root.setProperty('--usm-panel-deep', c.panelDeep);
-        root.setProperty('--usm-side-l', c.sideL);
-        root.setProperty('--usm-side-r', c.sideR);
-        root.setProperty('--usm-deck-back', c.deckBack);
-        root.setProperty('--usm-deck-front', c.deckFront);
-        root.setProperty('--usm-lip', c.lip);
-        root.setProperty('--usm-label', c.label);
-        root.setProperty('--usm-label-count', c.labelCount);
-        root.setProperty('--usm-empty-icon', c.emptyIcon);
-        root.setProperty('--usm-seam', c.seam);
+        root.setProperty('--wall-top', w.top);
+        root.setProperty('--wall-mid', w.mid);
+        root.setProperty('--wall-bottom', w.bottom);
+        root.setProperty('--wall-grain-opacity', String(w.grainOpacity ?? 0.028));
+        document.documentElement.dataset.wallDark = String(Boolean(w.dark));
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', w.themeColor || w.mid);
+      }
+
+      function applyShelfTheme(systemId, finishId) {
+        const sys = getShelfSystemObj(systemId);
+        const c = getShelfFinishObj(sys.id, finishId);
+        const root = document.documentElement.style;
+
+        if (els.usmUnit) {
+          els.usmUnit.dataset.shelfSystem = sys.id;
+          els.usmUnit.dataset.openBack = String(Boolean(sys.openBack));
+          els.usmUnit.dataset.wallMounted = String(Boolean(sys.wallMounted));
+          els.usmUnit.dataset.edgeMode = c.edgeMode || 'solid';
+        }
+        if (els.roomWrapper) {
+          els.roomWrapper.dataset.shelfSystem = sys.id;
+        }
+        if (els.drawerSystemLabel) {
+          els.drawerSystemLabel.textContent = `${sys.shortName || sys.name} · Lokal`;
+        }
+        if (els.mainStage) {
+          els.mainStage.setAttribute('aria-label', `${sys.name} Bücherregal`);
+        }
+
+        // Common compartment & label tokens (used directly by USM, Tylko, stocubo)
+        root.setProperty('--usm-panel', c.panel || 'transparent');
+        root.setProperty('--usm-panel-deep', c.panelDeep || 'transparent');
+        root.setProperty('--usm-side-l', c.sideL || 'transparent');
+        root.setProperty('--usm-side-r', c.sideR || 'transparent');
+        root.setProperty('--usm-deck-back', c.deckBack || 'transparent');
+        root.setProperty('--usm-deck-front', c.deckFront || 'transparent');
+        root.setProperty('--usm-lip', c.lip || 'transparent');
+        root.setProperty('--usm-label', c.label || 'var(--open-label)');
+        root.setProperty('--usm-label-count', c.labelCount || 'var(--open-label-count)');
+        root.setProperty('--usm-empty-icon', c.emptyIcon || 'var(--open-empty-icon)');
+        root.setProperty('--usm-seam', c.seam || 'rgba(0, 0, 0, 0.16)');
+
+        // Tylko tokens
+        if (sys.id === 'tylko') {
+          root.setProperty('--tylko-ply-light', c.plyLight || '#E8D3B0');
+          root.setProperty('--tylko-ply-mid', c.plyMid || '#CFAF82');
+          root.setProperty('--tylko-ply-dark', c.plyDark || '#B38E5E');
+          root.setProperty('--tylko-plinth', c.plinth || '#26282B');
+        }
+
+        // Moormann FNP tokens
+        if (sys.id === 'fnp') {
+          root.setProperty('--fnp-board-color', c.board || '#262729');
+          root.setProperty('--fnp-board-top', c.boardTop || '#333538');
+          root.setProperty('--fnp-board-edge', c.boardEdge || '#3C3F44');
+          root.setProperty('--fnp-rail-light', c.railLight || '#ECEFF2');
+          root.setProperty('--fnp-rail-mid', c.railMid || '#B8BEC6');
+          root.setProperty('--fnp-rail-dark', c.railDark || '#7C828B');
+        }
+
+        // Vitsœ 606 tokens
+        if (sys.id === 'vitsoe606') {
+          root.setProperty('--v606-shelf-top', c.shelfTop || '#DFE2E6');
+          root.setProperty('--v606-shelf-front', c.shelfFront || '#C8CCD2');
+          root.setProperty('--v606-shelf-lip', c.shelfLip || '#EEF0F3');
+          root.setProperty('--v606-bookend', c.bookend || '#D4D8DD');
+          root.setProperty('--v606-bookend-inner', c.bookendInner || '#BFC4CB');
+          root.setProperty('--v606-track-light', c.trackLight || '#E8EBEF');
+          root.setProperty('--v606-track-mid', c.trackMid || '#B8BEC6');
+          root.setProperty('--v606-track-dark', c.trackDark || '#7C828A');
+          root.setProperty('--v606-pin', c.pinColor || '#9AA0A8');
+        }
+
+        // stocubo tokens
+        if (sys.id === 'stocubo') {
+          root.setProperty('--stocubo-frame', c.frame || c.panel || '#F4F3EF');
+          root.setProperty('--stocubo-plinth', c.plinth || '#26282B');
+          root.setProperty('--stocubo-ply-light', c.plyLight || '#E8D3B0');
+          root.setProperty('--stocubo-ply-dark', c.plyDark || '#B89464');
+        }
+      }
+
+      /* Architectural SVG Mini-Preview for Drawer Card & Regal-Galerie */
+      function renderShelfPreviewSvg(systemId, finishId) {
+        const sys = getShelfSystemObj(systemId);
+        const f = getShelfFinishObj(sys.id, finishId);
+        const uid = `pv-${sys.id}-${Math.random().toString(36).slice(2, 7)}`;
+
+        const miniBooks = (x, baseY, items, withShadow = false) => {
+          let cur = x;
+          let out = '';
+          const shadowAttr = withShadow ? ` filter="url(#${uid}-bsh)"` : '';
+          for (const it of items) {
+            if (it.gap) {
+              cur += it.gap;
+              continue;
+            }
+            const h = it.h;
+            const w = it.w;
+            const y = baseY - h;
+            out += `<rect x="${cur}" y="${y}" width="${w}" height="${h}" rx="0.8" fill="${it.c}"${shadowAttr}/>`;
+            out += `<rect x="${cur}" y="${y}" width="${Math.max(1, w * 0.16)}" height="${h}" fill="rgba(255,255,255,0.22)"/>`;
+            out += `<rect x="${cur + w - 1}" y="${y}" width="1" height="${h}" fill="rgba(0,0,0,0.26)"/>`;
+            if (it.cover) {
+              out += `<rect x="${cur + 4}" y="${y + 6}" width="${w - 8}" height="2.2" fill="rgba(255,255,255,0.72)"/>`;
+              out += `<rect x="${cur + 6}" y="${y + 11}" width="${w - 12}" height="1.5" fill="rgba(255,255,255,0.45)"/>`;
+              out += `<rect x="${cur + 5}" y="${y + h - 8}" width="${w - 10}" height="1.4" fill="rgba(255,255,255,0.35)"/>`;
+            } else {
+              out += `<rect x="${cur + 1}" y="${y + 4}" width="${Math.max(1, w - 2)}" height="1" fill="rgba(255,255,255,0.28)"/>`;
+            }
+            cur += w + 1.5;
+          }
+          return out;
+        };
+
+        const row1L = [
+          { w: 6, h: 31, c: '#234B6E' }, { w: 8, h: 34, c: '#ECE8DF' }, { w: 5.5, h: 29, c: '#B8402E' },
+          { w: 7, h: 33, c: '#272A2E' }, { w: 6, h: 30, c: '#C78E28' }, { gap: 4 },
+          { w: 21, h: 31, c: '#255342', cover: true }
+        ];
+        const row1R = [
+          { w: 7, h: 33, c: '#7A303E' }, { w: 6, h: 29, c: '#D9D2C5' }, { w: 8.5, h: 35, c: '#3A3248' },
+          { w: 6, h: 30, c: '#4C5B6B' }, { w: 7, h: 32, c: '#B56727' }, { w: 5.5, h: 28, c: '#5E6B52' }
+        ];
+        const row2L = [
+          { w: 7.5, h: 33, c: '#272A2E' }, { w: 6, h: 28, c: '#C78E28' }, { w: 8, h: 35, c: '#234B6E' },
+          { w: 6, h: 31, c: '#ECE8DF' }, { w: 7, h: 32, c: '#B8402E' }, { w: 5.5, h: 29, c: '#5E6B52' }
+        ];
+        const row2R = [
+          { w: 20, h: 30, c: '#B8402E', cover: true }, { gap: 4 },
+          { w: 6.5, h: 32, c: '#4C5B6B' }, { w: 7.5, h: 34, c: '#ECE8DF' }, { w: 6, h: 29, c: '#255342' },
+          { w: 7, h: 31, c: '#272A2E' }
+        ];
+
+        const bookShadowDef = `<filter id="${uid}-bsh" x="-15%" y="-10%" width="140%" height="130%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.4" flood-color="rgba(0,0,0,0.22)"/></filter>`;
+
+        if (sys.id === 'usm') {
+          return `<svg viewBox="0 0 220 144" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="${uid}-ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8A9098"/><stop offset="30%" stop-color="#FFFFFF"/><stop offset="58%" stop-color="#757C85"/><stop offset="100%" stop-color="#535861"/></linearGradient>
+              <linearGradient id="${uid}-cv" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8A9098"/><stop offset="30%" stop-color="#FFFFFF"/><stop offset="58%" stop-color="#757C85"/><stop offset="100%" stop-color="#535861"/></linearGradient>
+              <radialGradient id="${uid}-ball" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="38%" stop-color="#C8CFD7"/><stop offset="76%" stop-color="#606772"/><stop offset="100%" stop-color="#3E434B"/></radialGradient>
+            </defs>
+            <ellipse cx="110" cy="133" rx="92" ry="4.5" fill="rgba(25,22,18,0.18)"/>
+            <rect x="26" y="122" width="5" height="9" fill="url(#${uid}-cv)"/><rect x="22" y="129.5" width="13" height="3" rx="1" fill="#3C4148"/>
+            <rect x="107.5" y="122" width="5" height="9" fill="url(#${uid}-cv)"/><rect x="103.5" y="129.5" width="13" height="3" rx="1" fill="#3C4148"/>
+            <rect x="189" y="122" width="5" height="9" fill="url(#${uid}-cv)"/><rect x="185" y="129.5" width="13" height="3" rx="1" fill="#3C4148"/>
+            <rect x="26" y="16" width="168" height="106" fill="${f.panel}" stroke="rgba(0,0,0,0.22)" stroke-width="0.6"/>
+            <rect x="28" y="18" width="80" height="49" fill="${f.panel}"/><rect x="28" y="61" width="80" height="6" fill="${f.deckFront}"/>
+            <rect x="112" y="18" width="80" height="49" fill="${f.panel}"/><rect x="112" y="61" width="80" height="6" fill="${f.deckFront}"/>
+            <rect x="28" y="71" width="80" height="49" fill="${f.panel}"/><rect x="28" y="114" width="80" height="6" fill="${f.deckFront}"/>
+            <rect x="112" y="71" width="80" height="49" fill="${f.panel}"/><rect x="112" y="114" width="80" height="6" fill="${f.deckFront}"/>
+            <rect x="28" y="18" width="80" height="6" fill="rgba(0,0,0,0.12)"/>
+            <rect x="112" y="18" width="80" height="6" fill="rgba(0,0,0,0.12)"/>
+            <rect x="28" y="71" width="80" height="6" fill="rgba(0,0,0,0.12)"/>
+            <rect x="112" y="71" width="80" height="6" fill="rgba(0,0,0,0.12)"/>
+            ${miniBooks(35, 63, row1L)}${miniBooks(120, 63, row1R)}
+            ${miniBooks(35, 116, row2L)}${miniBooks(120, 116, row2R)}
+            <rect x="25" y="14" width="170" height="4.5" fill="url(#${uid}-ch)"/>
+            <rect x="25" y="66.5" width="170" height="4.5" fill="url(#${uid}-ch)"/>
+            <rect x="25" y="119.5" width="170" height="4.5" fill="url(#${uid}-ch)"/>
+            <rect x="25" y="14" width="4.5" height="110" fill="url(#${uid}-cv)"/>
+            <rect x="107.75" y="14" width="4.5" height="110" fill="url(#${uid}-cv)"/>
+            <rect x="190.5" y="14" width="4.5" height="110" fill="url(#${uid}-cv)"/>
+            ${[16.25, 68.75, 121.75].map((cy) => [27.25, 110, 192.75].map((cx) => `<circle cx="${cx}" cy="${cy}" r="3.6" fill="url(#${uid}-ball)"/>`).join('')).join('')}
+          </svg>`;
+        }
+
+        if (sys.id === 'tylko') {
+          return `<svg viewBox="0 0 220 144" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <pattern id="${uid}-plyh" width="8" height="4" patternUnits="userSpaceOnUse">
+                <rect width="8" height="4" fill="${f.plyLight}"/>
+                <rect y="0.9" width="8" height="0.9" fill="${f.plyMid}"/>
+                <rect y="2.5" width="8" height="0.8" fill="${f.plyDark}"/>
+              </pattern>
+              <pattern id="${uid}-plyv" width="4" height="8" patternUnits="userSpaceOnUse">
+                <rect width="4" height="8" fill="${f.plyLight}"/>
+                <rect x="0.9" width="0.9" height="8" fill="${f.plyMid}"/>
+                <rect x="2.5" width="0.8" height="8" fill="${f.plyDark}"/>
+              </pattern>
+            </defs>
+            <ellipse cx="110" cy="133" rx="90" ry="4.5" fill="rgba(25,22,18,0.18)"/>
+            <rect x="33" y="122" width="154" height="9" fill="${f.plinth}" rx="0.6"/>
+            <rect x="26" y="15" width="168" height="107" fill="${f.panel}"/>
+            <rect x="31" y="20" width="76.5" height="6" fill="rgba(0,0,0,0.14)"/>
+            <rect x="112.5" y="20" width="76.5" height="6" fill="rgba(0,0,0,0.14)"/>
+            <rect x="31" y="71.5" width="76.5" height="6" fill="rgba(0,0,0,0.14)"/>
+            <rect x="112.5" y="71.5" width="76.5" height="6" fill="rgba(0,0,0,0.14)"/>
+            <rect x="31" y="61" width="76.5" height="5" fill="${f.deckFront}"/>
+            <rect x="112.5" y="61" width="76.5" height="5" fill="${f.deckFront}"/>
+            <rect x="31" y="112" width="76.5" height="5" fill="${f.deckFront}"/>
+            <rect x="112.5" y="112" width="76.5" height="5" fill="${f.deckFront}"/>
+            ${miniBooks(38, 64, row1L)}${miniBooks(120, 64, row1R)}
+            ${miniBooks(38, 115, row2L)}${miniBooks(120, 115, row2R)}
+            <rect x="25" y="14" width="170" height="5.5" fill="url(#${uid}-plyh)" stroke="rgba(0,0,0,0.12)" stroke-width="0.4"/>
+            <rect x="25" y="66" width="170" height="5.5" fill="url(#${uid}-plyh)" stroke="rgba(0,0,0,0.12)" stroke-width="0.4"/>
+            <rect x="25" y="117" width="170" height="5.5" fill="url(#${uid}-plyh)" stroke="rgba(0,0,0,0.12)" stroke-width="0.4"/>
+            <rect x="25" y="14" width="5.5" height="108.5" fill="url(#${uid}-plyv)" stroke="rgba(0,0,0,0.12)" stroke-width="0.4"/>
+            <rect x="107.25" y="14" width="5.5" height="108.5" fill="url(#${uid}-plyv)" stroke="rgba(0,0,0,0.12)" stroke-width="0.4"/>
+            <rect x="189.5" y="14" width="5.5" height="108.5" fill="url(#${uid}-plyv)" stroke="rgba(0,0,0,0.12)" stroke-width="0.4"/>
+          </svg>`;
+        }
+
+        if (sys.id === 'fnp') {
+          return `<svg viewBox="0 0 220 144" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>${bookShadowDef}
+              <linearGradient id="${uid}-alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${f.railLight}"/><stop offset="50%" stop-color="${f.railMid}"/><stop offset="100%" stop-color="${f.railDark}"/></linearGradient>
+            </defs>
+            <ellipse cx="110" cy="133" rx="88" ry="3.2" fill="rgba(25,22,18,0.12)"/>
+            <rect x="26" y="120" width="3.8" height="12" fill="${f.boardEdge}"/>
+            <rect x="108.1" y="120" width="3.8" height="12" fill="${f.boardEdge}"/>
+            <rect x="190.2" y="120" width="3.8" height="12" fill="${f.boardEdge}"/>
+            <rect x="29" y="64.5" width="79" height="4" fill="${f.boardTop}"/>
+            <rect x="112" y="64.5" width="79" height="4" fill="${f.boardTop}"/>
+            <rect x="29" y="114.5" width="79" height="4" fill="${f.boardTop}"/>
+            <rect x="112" y="114.5" width="79" height="4" fill="${f.boardTop}"/>
+            ${miniBooks(36, 67, row1L, true)}${miniBooks(119, 67, row1R, true)}
+            ${miniBooks(36, 117, row2L, true)}${miniBooks(119, 117, row2R, true)}
+            <rect x="26" y="17" width="3.8" height="104" fill="${f.boardEdge}"/>
+            <rect x="108.1" y="17" width="3.8" height="104" fill="${f.boardEdge}"/>
+            <rect x="190.2" y="17" width="3.8" height="104" fill="${f.boardEdge}"/>
+            <rect x="26" y="17" width="168" height="3.8" fill="${f.boardEdge}"/>
+            <rect x="26" y="67.5" width="168" height="3.8" fill="${f.boardEdge}"/>
+            <rect x="26" y="117.5" width="168" height="3.8" fill="${f.boardEdge}"/>
+            <rect x="21" y="18.1" width="178" height="1.8" fill="url(#${uid}-alu)"/>
+            <rect x="21" y="68.6" width="178" height="1.8" fill="url(#${uid}-alu)"/>
+            <rect x="21" y="118.6" width="178" height="1.8" fill="url(#${uid}-alu)"/>
+            ${[19, 69.5, 119.5].map((cy) => [27.9, 110, 192.1].map((cx) => `<rect x="${cx - 1}" y="${cy - 1.5}" width="2" height="3" fill="${f.railLight}" stroke="rgba(0,0,0,0.22)" stroke-width="0.3"/>`).join('')).join('')}
+          </svg>`;
+        }
+
+        if (sys.id === 'vitsoe606') {
+          const track = (x) => `
+            <rect x="${x}" y="8" width="5.2" height="128" rx="0.6" fill="url(#${uid}-trk)" filter="url(#${uid}-bsh)"/>
+            <line x1="${x + 2.6}" y1="12" x2="${x + 2.6}" y2="132" stroke="rgba(0,0,0,0.42)" stroke-width="1.3" stroke-dasharray="2.4 3.4"/>
+          `;
+          const shelf606 = (x, y, w) => `
+            <rect x="${x}" y="${y + 2}" width="${w}" height="6" fill="rgba(0,0,0,0.09)"/>
+            <rect x="${x}" y="${y - 4}" width="${w}" height="4" fill="${f.shelfTop}"/>
+            <rect x="${x}" y="${y}" width="${w}" height="3.4" fill="${f.shelfFront}" stroke="${f.shelfLip}" stroke-width="0.35"/>
+            <rect x="${x}" y="${y - 19}" width="3" height="22" rx="1" fill="${f.bookend}"/>
+            <rect x="${x + w - 3}" y="${y - 19}" width="3" height="22" rx="1" fill="${f.bookend}"/>
+            <circle cx="${x + 1}" cy="${y - 14}" r="1.2" fill="${f.pinColor}"/>
+            <circle cx="${x + w - 1}" cy="${y - 14}" r="1.2" fill="${f.pinColor}"/>
+          `;
+          return `<svg viewBox="0 0 220 144" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>${bookShadowDef}
+              <linearGradient id="${uid}-trk" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${f.trackDark}"/><stop offset="35%" stop-color="${f.trackLight}"/><stop offset="68%" stop-color="${f.trackMid}"/><stop offset="100%" stop-color="${f.trackDark}"/></linearGradient>
+            </defs>
+            ${track(24)}${track(107.4)}${track(190.8)}
+            ${shelf606(29.2, 62, 78.2)}${shelf606(112.6, 62, 78.2)}
+            ${shelf606(29.2, 114, 78.2)}${shelf606(112.6, 114, 78.2)}
+            ${miniBooks(37, 60, row1L, true)}${miniBooks(120, 60, row1R, true)}
+            ${miniBooks(37, 112, row2L, true)}${miniBooks(120, 112, row2R, true)}
+          </svg>`;
+        }
+
+        // stocubo
+        const cube = (x, y, w, h, books, bx) => {
+          const isMux = f.edgeMode === 'multiplex';
+          const rim = isMux ? f.plyLight : (f.frame || f.panel);
+          const rimStroke = isMux ? f.plyDark : 'rgba(0,0,0,0.22)';
+          return `
+            <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${rim}" stroke="${rimStroke}" stroke-width="${isMux ? 1.1 : 0.7}"/>
+            <rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" fill="${f.panel}" stroke="rgba(0,0,0,0.14)" stroke-width="0.45"/>
+            <rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="5" fill="rgba(0,0,0,0.11)"/>
+            <rect x="${x + 4}" y="${y + h - 8}" width="${w - 8}" height="4" fill="${f.deckFront}"/>
+            ${miniBooks(bx, y + h - 6, books)}
+          `;
+        };
+        return `<svg viewBox="0 0 220 144" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse cx="110" cy="133" rx="88" ry="4.2" fill="rgba(25,22,18,0.18)"/>
+          <rect x="29" y="123" width="162" height="7" fill="${f.plinth || '#26282B'}" rx="0.5"/>
+          ${cube(24, 15, 84.5, 52.5, row1L, 35)}
+          ${cube(111.5, 15, 84.5, 52.5, row1R, 122)}
+          ${cube(24, 70.5, 84.5, 52.5, row2L, 35)}
+          ${cube(111.5, 70.5, 84.5, 52.5, row2R, 122)}
+        </svg>`;
+      }
+
+      /* ===================================================================
+         REGAL-GALERIE MODAL CONTROLLER
+         =================================================================== */
+      function openShelfGalleryModal(target) {
+        galleryTarget = target === 'wishlist' ? 'wishlist' : 'read';
+        const cfg = getTargetShelfConfig(galleryTarget);
+        gallerySelectedSystem = cfg.systemId;
+        gallerySelectedFinish = cfg.finishId;
+        galleryTempFinishes = {};
+        for (const s of SHELF_SYSTEMS) {
+          galleryTempFinishes[s.id] = getRememberedFinish(galleryTarget, s.id);
+        }
+        galleryTempFinishes[cfg.systemId] = cfg.finishId;
+
+        closeDrawer();
+        renderShelfGallery();
+        els.backdrop.classList.add('open');
+        els.galleryModal.classList.add('open');
+        els.galleryModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeShelfGalleryModal() {
+        els.galleryModal.classList.remove('open');
+        els.galleryModal.setAttribute('aria-hidden', 'true');
+        if (
+          !els.formModal.classList.contains('open') &&
+          !els.detailModal.classList.contains('open') &&
+          !els.importModal.classList.contains('open') &&
+          !els.drawer.classList.contains('open')
+        ) {
+          els.backdrop.classList.remove('open');
+        }
+      }
+
+      function renderShelfGallery() {
+        // Target switcher dots & active state
+        const readCfg = getTargetShelfConfig('read');
+        const wishCfg = getTargetShelfConfig('wishlist');
+        const readFin = getShelfFinishObj(readCfg.systemId, readCfg.finishId);
+        const wishFin = getShelfFinishObj(wishCfg.systemId, wishCfg.finishId);
+
+        els.galleryTargetSwitcher.querySelectorAll('.seg-btn').forEach((btn) => {
+          const isTarget = btn.dataset.galleryTarget === galleryTarget;
+          btn.classList.toggle('active', isTarget);
+          btn.setAttribute('aria-selected', String(isTarget));
+        });
+        const dotR = els.galleryTargetSwitcher.querySelector('[data-gallery-dot="read"]');
+        const dotW = els.galleryTargetSwitcher.querySelector('[data-gallery-dot="wishlist"]');
+        if (dotR) dotR.style.cssText = `display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid rgba(0,0,0,0.22);margin-right:6px;vertical-align:middle;${buildSwatchCircleStyle(readFin)}`;
+        if (dotW) dotW.style.cssText = `display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid rgba(0,0,0,0.22);margin-right:6px;vertical-align:middle;${buildSwatchCircleStyle(wishFin)}`;
+
+        const currentTargetCfg = getTargetShelfConfig(galleryTarget);
+        const wall = getWallThemeObj(state.wallTheme);
+
+        // Render gallery cards
+        els.shelfGalleryGrid.innerHTML = '';
+        for (const sys of SHELF_SYSTEMS) {
+          const isSelected = sys.id === gallerySelectedSystem;
+          const isCurrent = sys.id === currentTargetCfg.systemId;
+          const previewFinishId = isSelected
+            ? gallerySelectedFinish
+            : (galleryTempFinishes[sys.id] || getRememberedFinish(galleryTarget, sys.id));
+          const fin = getShelfFinishObj(sys.id, previewFinishId);
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'shelf-card' + (isSelected ? ' selected' : '');
+          card.setAttribute('aria-pressed', String(isSelected));
+          card.innerHTML = `
+            <div class="shelf-card-stage" style="background: linear-gradient(180deg, ${wall.top} 0%, ${wall.mid} 62%, ${wall.bottom} 100%);">
+              ${isCurrent ? '<span class="shelf-card-badge">Aktuell</span>' : ''}
+              ${renderShelfPreviewSvg(sys.id, fin.id)}
+            </div>
+            <div class="shelf-card-info">
+              <div class="shelf-card-title-row">
+                <span class="shelf-card-name">${escapeHtml(sys.name)}</span>
+                <span class="shelf-card-year">${escapeHtml(sys.year)}</span>
+              </div>
+              <span class="shelf-card-designer">${escapeHtml(sys.designer)}</span>
+              <span class="shelf-card-tagline">${escapeHtml(sys.tagline)}</span>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            gallerySelectedSystem = sys.id;
+            gallerySelectedFinish = galleryTempFinishes[sys.id] || getRememberedFinish(galleryTarget, sys.id);
+            renderShelfGallery();
+          });
+          els.shelfGalleryGrid.appendChild(card);
+        }
+
+        // Render selected system finish swatches
+        const selSys = getShelfSystemObj(gallerySelectedSystem);
+        const selFin = getShelfFinishObj(selSys.id, gallerySelectedFinish);
+        els.galleryFinishHeading.textContent = `Ausführung · ${selSys.name}`;
+        els.galleryFinishSwatches.innerHTML = '';
+        for (const fin of selSys.finishes) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'usm-swatch-btn' + (fin.id === selFin.id ? ' active' : '');
+          btn.innerHTML = `
+            <span class="usm-swatch-circle" style="${buildSwatchCircleStyle(fin)}"></span>
+            <span class="usm-swatch-name">${escapeHtml(fin.name)}</span>
+          `;
+          btn.addEventListener('click', () => {
+            gallerySelectedFinish = fin.id;
+            galleryTempFinishes[selSys.id] = fin.id;
+            renderShelfGallery();
+          });
+          els.galleryFinishSwatches.appendChild(btn);
+        }
+
+        const targetLabel = galleryTarget === 'wishlist' ? 'Merkliste' : 'Hauptregal';
+        els.gallerySelectionSummary.textContent = `${targetLabel}: ${selSys.name} · ${selFin.name}`;
+      }
+
+      function applyShelfGallerySelection() {
+        const sys = getShelfSystemObj(gallerySelectedSystem);
+        const fin = getShelfFinishObj(sys.id, gallerySelectedFinish);
+        setTargetShelfConfig(galleryTarget, sys.id, fin.id);
+        activeColorTarget = galleryTarget;
+        saveAndSync();
+        const displayed = getCurrentShelfConfig();
+        applyShelfTheme(displayed.systemId, displayed.finishId);
+        renderDrawerControls();
+        renderShelf();
+        closeShelfGalleryModal();
+        const targetLabel = galleryTarget === 'wishlist' ? 'Merkliste' : 'Hauptregal';
+        showToast(`${targetLabel}: ${sys.name} (${fin.name}) übernommen.`);
       }
 
       /* ===================================================================
@@ -3648,7 +5500,7 @@
       }
 
       /* ===================================================================
-         RENDER COMPLETE USM HALLER SHELF + CHROME TUBES, BALLS & FEET
+         RENDER COMPLETE DESIGN SHELF + ARCHITECTURAL STRUCTURE
          =================================================================== */
       function renderShelf() {
         const hasFilter = searchQuery.trim().length > 0;
@@ -3656,10 +5508,11 @@
         const baseCols = getCurrentCols();
         const cols = isSideboard ? 1 : baseCols;
         const isMobile = baseCols === 1;
+        const { systemId, finishId } = getCurrentShelfConfig();
 
         els.roomWrapper.classList.toggle('is-sideboard', isSideboard);
         els.usmUnit.style.setProperty('--cols', String(cols));
-        applyUsmColor(getCurrentShelfUsmColor());
+        applyShelfTheme(systemId, finishId);
 
         const filtered = getFilteredBooks();
         const bays = buildCompartments(filtered, cols, isSideboard);
@@ -3706,6 +5559,19 @@
           deck.className = 'usm-deck';
           bayEl.appendChild(deck);
 
+          // Vitsœ 606 upturned side bookends & retaining pins locking into E-tracks
+          if (systemId === 'vitsoe606') {
+            const bookendL = document.createElement('div');
+            bookendL.className = 'v606-bookend v606-bookend-l';
+            bookendL.innerHTML = '<span class="v606-pin"></span>';
+            bayEl.appendChild(bookendL);
+
+            const bookendR = document.createElement('div');
+            bookendR.className = 'v606-bookend v606-bookend-r';
+            bookendR.innerHTML = '<span class="v606-pin"></span>';
+            bayEl.appendChild(bookendR);
+          }
+
           if (bay.label) {
             const header = document.createElement('div');
             header.className = 'usm-bay-header';
@@ -3743,68 +5609,143 @@
           els.usmGrid.appendChild(bayEl);
         }
 
-        // Render exact mathematical USM Haller Chrome Skeleton Overlay
-        renderChromeSkeleton(rows, cols);
+        // Render exact architectural skeleton / frame / mounting structure
+        renderShelfStructure(systemId, rows, cols);
       }
 
-      function renderChromeSkeleton(rows, cols) {
+      function renderShelfStructure(systemId, rows, cols) {
         els.usmSkeleton.innerHTML = '';
         els.usmFeet.innerHTML = '';
 
-        // 1. Horizontal chrome steel rails (rows + 1)
-        for (let r = 0; r <= rows; r++) {
-          const rail = document.createElement('div');
-          rail.className = 'usm-tube-h';
-          rail.style.top = `calc(${r} * (var(--bay-h) + var(--tube)))`;
-          els.usmSkeleton.appendChild(rail);
-        }
-
-        // 2. Vertical chrome steel posts (cols + 1)
-        const colLeftExpr = (c) => {
+        const makeColLeft = (c, sizeVar) => {
           if (c === 0) return '0px';
-          if (c === cols) return 'calc(100% - var(--tube))';
-          return `calc(${(c / cols) * 100}% - var(--tube) / 2)`;
+          if (c === cols) return `calc(100% - var(${sizeVar}))`;
+          return `calc(${(c / cols) * 100}% - var(${sizeVar}) / 2)`;
         };
 
-        const colCenterExpr = (c) => {
-          if (c === 0) return 'calc(var(--tube) / 2)';
-          if (c === cols) return 'calc(100% - var(--tube) / 2)';
+        const makeColCenter = (c, sizeVar) => {
+          if (c === 0) return `calc(var(${sizeVar}) / 2)`;
+          if (c === cols) return `calc(100% - var(${sizeVar}) / 2)`;
           return `${(c / cols) * 100}%`;
         };
 
-        for (let c = 0; c <= cols; c++) {
-          const post = document.createElement('div');
-          post.className = 'usm-tube-v';
-          post.style.left = colLeftExpr(c);
-          els.usmSkeleton.appendChild(post);
-
-          // Adjustable USM Chrome Leveling Foot beneath every vertical post
-          const foot = document.createElement('div');
-          foot.className = 'usm-foot';
-          foot.style.left = colCenterExpr(c);
-          foot.innerHTML = '<div class="usm-foot-stem"></div><div class="usm-foot-base"></div>';
-          els.usmFeet.appendChild(foot);
-        }
-
-        // 3. Spherical Chrome Ball Joints at every grid intersection
-        for (let r = 0; r <= rows; r++) {
-          for (let c = 0; c <= cols; c++) {
-            const ball = document.createElement('div');
-            ball.className = 'usm-ball';
-            ball.style.top = `calc(${r} * (var(--bay-h) + var(--tube)) + var(--tube) / 2)`;
-            ball.style.left = colCenterExpr(c);
-            els.usmSkeleton.appendChild(ball);
+        if (systemId === 'usm') {
+          // 1. Horizontal chrome steel rails (rows + 1)
+          for (let r = 0; r <= rows; r++) {
+            const rail = document.createElement('div');
+            rail.className = 'usm-tube-h';
+            rail.style.top = `calc(${r} * (var(--bay-h) + var(--tube)))`;
+            els.usmSkeleton.appendChild(rail);
           }
+
+          // 2. Vertical chrome steel posts + leveling feet (cols + 1)
+          for (let c = 0; c <= cols; c++) {
+            const post = document.createElement('div');
+            post.className = 'usm-tube-v';
+            post.style.left = makeColLeft(c, '--tube');
+            els.usmSkeleton.appendChild(post);
+
+            const foot = document.createElement('div');
+            foot.className = 'usm-foot';
+            foot.style.left = makeColCenter(c, '--tube');
+            foot.innerHTML = '<div class="usm-foot-stem"></div><div class="usm-foot-base"></div>';
+            els.usmFeet.appendChild(foot);
+          }
+
+          // 3. Spherical Chrome Ball Joints at every grid intersection
+          for (let r = 0; r <= rows; r++) {
+            for (let c = 0; c <= cols; c++) {
+              const ball = document.createElement('div');
+              ball.className = 'usm-ball';
+              ball.style.top = `calc(${r} * (var(--bay-h) + var(--tube)) + var(--tube) / 2)`;
+              ball.style.left = makeColCenter(c, '--tube');
+              els.usmSkeleton.appendChild(ball);
+            }
+          }
+        } else if (systemId === 'tylko') {
+          // Horizontal 13-ply birch multiplex board edges
+          for (let r = 0; r <= rows; r++) {
+            const bh = document.createElement('div');
+            bh.className = 'tylko-board-h';
+            bh.style.top = `calc(${r} * (var(--bay-h) + var(--tylko-board)))`;
+            els.usmSkeleton.appendChild(bh);
+          }
+          // Vertical 13-ply birch multiplex dividers
+          for (let c = 0; c <= cols; c++) {
+            const bv = document.createElement('div');
+            bv.className = 'tylko-board-v';
+            bv.style.left = makeColLeft(c, '--tylko-board');
+            els.usmSkeleton.appendChild(bv);
+          }
+          // Recessed matte plinth base
+          const plinth = document.createElement('div');
+          plinth.className = 'tylko-plinth';
+          els.usmFeet.appendChild(plinth);
+        } else if (systemId === 'fnp') {
+          // Slender horizontal shelves + protruding brushed aluminum rails
+          for (let r = 0; r <= rows; r++) {
+            const shelf = document.createElement('div');
+            shelf.className = 'fnp-shelf';
+            shelf.style.top = `calc(${r} * (var(--bay-h) + var(--fnp-board)))`;
+            els.usmSkeleton.appendChild(shelf);
+
+            const alu = document.createElement('div');
+            alu.className = 'fnp-alu-rail';
+            alu.style.top = `calc(${r} * (var(--bay-h) + var(--fnp-board)) + (var(--fnp-board) - 4px) / 2)`;
+            els.usmSkeleton.appendChild(alu);
+          }
+          // Slender vertical cheeks + flush floor extensions
+          for (let c = 0; c <= cols; c++) {
+            const post = document.createElement('div');
+            post.className = 'fnp-post';
+            post.style.left = makeColLeft(c, '--fnp-board');
+            els.usmSkeleton.appendChild(post);
+
+            const leg = document.createElement('div');
+            leg.className = 'fnp-leg';
+            leg.style.left = makeColLeft(c, '--fnp-board');
+            els.usmFeet.appendChild(leg);
+          }
+          // Precision slot-joint highlights where aluminum rails pierce vertical cheeks
+          for (let r = 0; r <= rows; r++) {
+            for (let c = 0; c <= cols; c++) {
+              const joint = document.createElement('div');
+              joint.className = 'fnp-joint';
+              joint.style.top = `calc(${r} * (var(--bay-h) + var(--fnp-board)) + (var(--fnp-board) - 6px) / 2)`;
+              joint.style.left = makeColCenter(c, '--fnp-board');
+              els.usmSkeleton.appendChild(joint);
+            }
+          }
+        } else if (systemId === 'vitsoe606') {
+          // Floating wall-mounted anodized aluminum E-tracks with mounting slots
+          for (let c = 0; c <= cols; c++) {
+            const track = document.createElement('div');
+            track.className = 'v606-etrack';
+            track.style.left = makeColLeft(c, '--v606-track-w');
+            els.usmSkeleton.appendChild(track);
+          }
+        } else if (systemId === 'stocubo') {
+          // Double-wall cube seams are rendered via bay borders & grid gap; add low recessed plinth
+          const plinth = document.createElement('div');
+          plinth.className = 'stocubo-plinth';
+          els.usmFeet.appendChild(plinth);
         }
       }
 
       /* ===================================================================
-         DRAWER UI RENDERING
+         DRAWER UI & SHELF GALLERY MODAL
          =================================================================== */
+      function buildSwatchCircleStyle(finish) {
+        if (finish.swatchAccent) {
+          return `background: linear-gradient(135deg, ${finish.swatch} 0%, ${finish.swatch} 60%, ${finish.swatchAccent} 60%, ${finish.swatchAccent} 100%);`;
+        }
+        return `background: ${finish.swatch};`;
+      }
+
       function renderDrawerControls() {
         // View mode buttons
         const hints = {
-          genre: 'Bücher werden automatisch nach Genre in eigene USM-Fächer sortiert.',
+          genre: 'Bücher werden automatisch nach Genre in eigene Fächer sortiert.',
           chronological: 'Bücher werden nach Lesejahr gruppiert – neueste oben.',
           free: 'Alle Bücher fließen frei durchs Regal. Per Drag & Drop (oder im Buch-Detail) frei umsortierbar.'
         };
@@ -3815,11 +5756,13 @@
         });
         els.viewHint.textContent = hints[state.viewMode] || '';
 
-        // USM color target switcher + live preview dots
-        const readColorObj = getUsmColorObj(state.usmColor);
-        const wishColorObj = getUsmColorObj(state.wishlistUsmColor || state.usmColor);
-        if (els.colorDotRead) els.colorDotRead.style.background = readColorObj.swatch;
-        if (els.colorDotWishlist) els.colorDotWishlist.style.background = wishColorObj.swatch;
+        // Target switcher (Hauptregal / Merkliste) + live finish preview dots
+        const readCfg = getTargetShelfConfig('read');
+        const wishCfg = getTargetShelfConfig('wishlist');
+        const readFin = getShelfFinishObj(readCfg.systemId, readCfg.finishId);
+        const wishFin = getShelfFinishObj(wishCfg.systemId, wishCfg.finishId);
+        if (els.colorDotRead) els.colorDotRead.style.cssText = `display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid rgba(0,0,0,0.22);margin-right:6px;vertical-align:middle;${buildSwatchCircleStyle(readFin)}`;
+        if (els.colorDotWishlist) els.colorDotWishlist.style.cssText = `display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid rgba(0,0,0,0.22);margin-right:6px;vertical-align:middle;${buildSwatchCircleStyle(wishFin)}`;
 
         els.usmColorTarget.querySelectorAll('.seg-btn').forEach((btn) => {
           const active = btn.dataset.colorTarget === activeColorTarget;
@@ -3827,24 +5770,34 @@
           btn.setAttribute('aria-selected', String(active));
         });
 
-        // USM color swatches
-        if (!els.usmColorSwatches.childElementCount) {
-          for (const c of USM_COLORS) {
+        // Active shelf summary card inside drawer
+        const targetCfg = activeColorTarget === 'wishlist' ? wishCfg : readCfg;
+        const targetSys = getShelfSystemObj(targetCfg.systemId);
+        const targetFin = getShelfFinishObj(targetCfg.systemId, targetCfg.finishId);
+        if (els.drawerShelfThumb) {
+          els.drawerShelfThumb.innerHTML = renderShelfPreviewSvg(targetSys.id, targetFin.id);
+        }
+        if (els.drawerShelfName) els.drawerShelfName.textContent = targetSys.name;
+        if (els.drawerShelfFinish) els.drawerShelfFinish.textContent = targetFin.name;
+
+        // Finish quick-swatches for the active target's shelving system (rebuild when system changes)
+        if (els.usmColorSwatches.dataset.renderedSystem !== targetSys.id) {
+          els.usmColorSwatches.innerHTML = '';
+          els.usmColorSwatches.dataset.renderedSystem = targetSys.id;
+          for (const c of targetSys.finishes) {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'usm-swatch-btn';
             btn.dataset.color = c.id;
             btn.innerHTML = `
-              <span class="usm-swatch-circle" style="background: ${c.swatch};"></span>
+              <span class="usm-swatch-circle" style="${buildSwatchCircleStyle(c)}"></span>
               <span class="usm-swatch-name">${escapeHtml(c.name)}</span>
             `;
             btn.addEventListener('click', () => {
-              if (activeColorTarget === 'wishlist') {
-                state.wishlistUsmColor = c.id;
-              } else {
-                state.usmColor = c.id;
-              }
-              applyUsmColor(getCurrentShelfUsmColor());
+              const cur = getTargetShelfConfig(activeColorTarget);
+              setTargetShelfConfig(activeColorTarget, cur.systemId, c.id);
+              const displayed = getCurrentShelfConfig();
+              applyShelfTheme(displayed.systemId, displayed.finishId);
               renderDrawerControls();
               saveAndSync();
             });
@@ -3852,12 +5805,35 @@
           }
         }
 
-        const selectedTargetColor = activeColorTarget === 'wishlist'
-          ? (state.wishlistUsmColor || state.usmColor)
-          : state.usmColor;
         els.usmColorSwatches.querySelectorAll('.usm-swatch-btn').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.color === selectedTargetColor);
+          btn.classList.toggle('active', btn.dataset.color === targetFin.id);
         });
+
+        // Global wall theme swatches
+        if (els.wallThemeSwatches && !els.wallThemeSwatches.childElementCount) {
+          for (const w of WALL_THEMES) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'wall-swatch-btn';
+            btn.dataset.wall = w.id;
+            btn.innerHTML = `
+              <span class="wall-swatch-tile" style="background: linear-gradient(180deg, ${w.top} 0%, ${w.mid} 60%, ${w.bottom} 100%);"></span>
+              <span class="wall-swatch-name">${escapeHtml(w.name)}</span>
+            `;
+            btn.addEventListener('click', () => {
+              state.wallTheme = w.id;
+              applyWallTheme(w.id);
+              renderDrawerControls();
+              saveAndSync();
+            });
+            els.wallThemeSwatches.appendChild(btn);
+          }
+        }
+        if (els.wallThemeSwatches) {
+          els.wallThemeSwatches.querySelectorAll('.wall-swatch-btn').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.wall === state.wallTheme);
+          });
+        }
 
         // Genre chips
         els.drawerGenreChips.innerHTML = '';
@@ -4866,7 +6842,12 @@
         els.drawer.classList.remove('open');
         els.drawer.setAttribute('aria-hidden', 'true');
         els.btnOpenMenu.setAttribute('aria-expanded', 'false');
-        if (!els.formModal.classList.contains('open') && !els.detailModal.classList.contains('open') && !els.importModal.classList.contains('open')) {
+        if (
+          !els.formModal.classList.contains('open') &&
+          !els.detailModal.classList.contains('open') &&
+          !els.importModal.classList.contains('open') &&
+          !els.galleryModal.classList.contains('open')
+        ) {
           els.backdrop.classList.remove('open');
         }
       }
@@ -4880,6 +6861,12 @@
           exportedAt: new Date().toISOString(),
           version: state.version,
           title: state.title,
+          shelfSystem: state.shelfSystem,
+          shelfFinish: state.shelfFinish,
+          wishlistShelfSystem: state.wishlistShelfSystem,
+          wishlistShelfFinish: state.wishlistShelfFinish,
+          finishMemory: state.finishMemory,
+          wallTheme: state.wallTheme,
           usmColor: state.usmColor,
           wishlistUsmColor: state.wishlistUsmColor || state.usmColor,
           viewMode: state.viewMode,
@@ -4890,7 +6877,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `usm-bibliothek-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `bibliothek-${new Date().toISOString().slice(0, 10)}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -4912,7 +6899,9 @@
         pendingImportData = null;
         els.importModal.classList.remove('open');
         els.importModal.setAttribute('aria-hidden', 'true');
-        els.backdrop.classList.remove('open');
+        if (!els.galleryModal.classList.contains('open')) {
+          els.backdrop.classList.remove('open');
+        }
       }
 
       function applyImport(mode) {
@@ -4924,15 +6913,49 @@
         if (mode === 'replace') {
           state.books = importedBooks.map((b, i) => ({ ...b, id: b.id || generateId(), order: i }));
           if (pendingImportData.title) state.title = String(pendingImportData.title);
-          if (pendingImportData.usmColor) state.usmColor = pendingImportData.usmColor;
-          if (pendingImportData.wishlistUsmColor) {
-            state.wishlistUsmColor = pendingImportData.wishlistUsmColor;
-          } else if (pendingImportData.usmColor) {
-            state.wishlistUsmColor = pendingImportData.usmColor;
+
+          const legacyReadColor = pendingImportData.usmColor || state.usmColor || 'reinweiss';
+          const legacyWishColor = pendingImportData.wishlistUsmColor || pendingImportData.usmColor || state.wishlistUsmColor || legacyReadColor;
+          const nextReadSys = getShelfSystemObj(pendingImportData.shelfSystem || 'usm').id;
+          const nextReadFin = getShelfFinishObj(
+            nextReadSys,
+            pendingImportData.shelfFinish || (nextReadSys === 'usm' ? legacyReadColor : null)
+          ).id;
+          const nextWishSys = getShelfSystemObj(pendingImportData.wishlistShelfSystem || nextReadSys).id;
+          const nextWishFin = getShelfFinishObj(
+            nextWishSys,
+            pendingImportData.wishlistShelfFinish || (nextWishSys === 'usm' ? legacyWishColor : (nextWishSys === nextReadSys ? nextReadFin : null))
+          ).id;
+
+          if (pendingImportData.finishMemory && typeof pendingImportData.finishMemory === 'object') {
+            state.finishMemory = {
+              read: { ...(pendingImportData.finishMemory.read || {}) },
+              wishlist: { ...(pendingImportData.finishMemory.wishlist || {}) }
+            };
+          } else {
+            state.finishMemory = { read: {}, wishlist: {} };
+          }
+          state.shelfSystem = nextReadSys;
+          state.shelfFinish = nextReadFin;
+          state.wishlistShelfSystem = nextWishSys;
+          state.wishlistShelfFinish = nextWishFin;
+          state.finishMemory.read[nextReadSys] = nextReadFin;
+          state.finishMemory.wishlist[nextWishSys] = nextWishFin;
+          state.usmColor = getShelfFinishObj('usm', state.finishMemory.read.usm || legacyReadColor).id;
+          state.wishlistUsmColor = getShelfFinishObj('usm', state.finishMemory.wishlist.usm || legacyWishColor).id;
+          state.finishMemory.read.usm = state.usmColor;
+          state.finishMemory.wishlist.usm = state.wishlistUsmColor;
+
+          if (pendingImportData.wallTheme) {
+            state.wallTheme = getWallThemeObj(pendingImportData.wallTheme).id;
+          }
+          if (pendingImportData.viewMode && ['genre', 'chronological', 'free'].includes(pendingImportData.viewMode)) {
+            state.viewMode = pendingImportData.viewMode;
           }
           if (Array.isArray(pendingImportData.genres) && pendingImportData.genres.length) {
             state.genres = [...new Set([...DEFAULT_GENRES, ...pendingImportData.genres])];
           }
+          state.version = 2;
           state.isDemo = false;
           showToast(`${state.books.length} Bücher importiert.`);
         } else {
@@ -4951,7 +6974,9 @@
 
         closeImportModal();
         saveAndSync();
-        applyUsmColor(getCurrentShelfUsmColor());
+        applyWallTheme(state.wallTheme);
+        const cfg = getCurrentShelfConfig();
+        applyShelfTheme(cfg.systemId, cfg.finishId);
         renderDrawerControls();
         renderShelf();
       }
@@ -4986,6 +7011,7 @@
         // Backdrop click closes top overlay
         els.backdrop.addEventListener('click', () => {
           if (els.importModal.classList.contains('open')) return closeImportModal();
+          if (els.galleryModal.classList.contains('open')) return closeShelfGalleryModal();
           if (els.formModal.classList.contains('open')) return closeFormModal();
           if (els.detailModal.classList.contains('open')) return closeDetailModal();
           if (els.drawer.classList.contains('open')) return closeDrawer();
@@ -4995,6 +7021,7 @@
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             if (els.importModal.classList.contains('open')) closeImportModal();
+            else if (els.galleryModal.classList.contains('open')) closeShelfGalleryModal();
             else if (els.formModal.classList.contains('open')) closeFormModal();
             else if (els.detailModal.classList.contains('open')) closeDetailModal();
             else if (els.drawer.classList.contains('open')) closeDrawer();
@@ -5031,11 +7058,31 @@
           });
         });
 
-        // Color target switch (Hauptregal / Merkliste)
+        // Color / shelf target switch (Hauptregal / Merkliste)
         els.usmColorTarget.querySelectorAll('.seg-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             activeColorTarget = btn.dataset.colorTarget === 'wishlist' ? 'wishlist' : 'read';
             renderDrawerControls();
+          });
+        });
+
+        // Shelf gallery modal trigger & controls
+        els.btnOpenShelfGallery.addEventListener('click', () => {
+          openShelfGalleryModal(activeColorTarget);
+        });
+        els.btnCloseGallery.addEventListener('click', closeShelfGalleryModal);
+        els.btnCancelGallery.addEventListener('click', closeShelfGalleryModal);
+        els.btnApplyGallery.addEventListener('click', applyShelfGallerySelection);
+        els.galleryTargetSwitcher.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const nextTarget = btn.dataset.galleryTarget === 'wishlist' ? 'wishlist' : 'read';
+            if (galleryTarget === nextTarget) return;
+            galleryTarget = nextTarget;
+            const cfg = getTargetShelfConfig(galleryTarget);
+            gallerySelectedSystem = cfg.systemId;
+            gallerySelectedFinish = cfg.finishId;
+            galleryTempFinishes[cfg.systemId] = cfg.finishId;
+            renderShelfGallery();
           });
         });
 
@@ -5194,11 +7241,37 @@
       async function init() {
         const saved = await loadPersistedState();
         if (saved && Array.isArray(saved.books)) {
+          const legacyReadColor = saved.usmColor || 'reinweiss';
+          const legacyWishColor = saved.wishlistUsmColor || legacyReadColor;
+          const readSys = getShelfSystemObj(saved.shelfSystem || 'usm').id;
+          const readFin = getShelfFinishObj(readSys, saved.shelfFinish || (readSys === 'usm' ? legacyReadColor : null)).id;
+          const wishSys = getShelfSystemObj(saved.wishlistShelfSystem || readSys).id;
+          const wishFin = getShelfFinishObj(
+            wishSys,
+            saved.wishlistShelfFinish || (wishSys === 'usm' ? legacyWishColor : (wishSys === readSys ? readFin : null))
+          ).id;
+          const mem = saved.finishMemory && typeof saved.finishMemory === 'object'
+            ? {
+                read: { ...(saved.finishMemory.read || {}) },
+                wishlist: { ...(saved.finishMemory.wishlist || {}) }
+              }
+            : { read: {}, wishlist: {} };
+          mem.read[readSys] = readFin;
+          mem.wishlist[wishSys] = wishFin;
+          if (!mem.read.usm) mem.read.usm = getShelfFinishObj('usm', legacyReadColor).id;
+          if (!mem.wishlist.usm) mem.wishlist.usm = getShelfFinishObj('usm', legacyWishColor).id;
+
           state = {
-            version: 1,
+            version: 2,
             title: saved.title || 'Bibliothek',
-            usmColor: saved.usmColor || 'reinweiss',
-            wishlistUsmColor: saved.wishlistUsmColor || saved.usmColor || 'reinweiss',
+            usmColor: mem.read.usm,
+            wishlistUsmColor: mem.wishlist.usm,
+            shelfSystem: readSys,
+            shelfFinish: readFin,
+            wishlistShelfSystem: wishSys,
+            wishlistShelfFinish: wishFin,
+            finishMemory: mem,
+            wallTheme: getWallThemeObj(saved.wallTheme).id,
             viewMode: saved.viewMode || 'genre',
             genres: Array.isArray(saved.genres) && saved.genres.length ? saved.genres : [...DEFAULT_GENRES],
             books: saved.books.map((b) => ({ ...b, status: b.status === 'wishlist' ? 'wishlist' : 'read' })),
@@ -5208,7 +7281,9 @@
           await persistState(state);
         }
 
-        applyUsmColor(getCurrentShelfUsmColor());
+        applyWallTheme(state.wallTheme);
+        const currentCfg = getCurrentShelfConfig();
+        applyShelfTheme(currentCfg.systemId, currentCfg.finishId);
         bindEvents();
         renderDrawerControls();
         renderShelf();

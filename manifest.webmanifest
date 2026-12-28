@@ -1,7 +1,7 @@
 {
-  "name": "Bibliothek · USM Haller",
+  "name": "Bibliothek · Design-Regale",
   "short_name": "Bibliothek",
-  "description": "Persönliches USM-Haller-Bücherregal für deine gelesenen Bücher – minimalistisch und lokal.",
+  "description": "Persönliches Design-Bücherregal (USM Haller, Tylko, Moormann FNP, Vitsœ 606, stocubo) für deine gelesenen Bücher – minimalistisch und lokal.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
